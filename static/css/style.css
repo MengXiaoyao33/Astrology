@@ -1,0 +1,198 @@
+/* 通用样式 */
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #f0f0f0; /* 备用颜色 */
+    position: relative; /* 为伪元素提供定位上下文 */
+}
+
+/* 手机端（屏幕宽度 < 768px） */
+@media only screen and (max-width: 767px) {
+    body::before {
+        content: '';
+        position: fixed; /* 固定背景 */
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('/static/bg_mobile.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0.3; /* 设置透明度，0.0（完全透明）到 1.0（不透明） */
+        z-index: -1; /* 确保背景在内容后面 */
+    }
+}
+
+/* 平板端（屏幕宽度 768px - 1024px） */
+@media only screen and (min-width: 768px) and (max-width: 1024px) {
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('/static/bg_tablet.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0.3; /* 设置透明度 */
+        z-index: -1;
+    }
+}
+
+/* 电脑端（屏幕宽度 > 1024px） */
+@media only screen and (min-width: 1025px) {
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('/static/bg_tablet.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0.3; /* 设置透明度 */
+        z-index: -1;
+    }
+}
+/* 全局表格样式 */
+.table {
+    width: 100%;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+/* 表头和单元格 */
+th, td {
+    padding: 10px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* 相位表格（三角形） */
+.aspect-grid {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.aspect-grid th, .aspect-grid td {
+    min-width: 40px;
+    height: 40px;
+    font-size: 16px;
+}
+
+/* 相位颜色 */
+.aspect-conjunction {
+    background-color: #ffff99 !important; /* 黄色 - 合相 */
+}
+.aspect-sextile {
+    background-color: #99ccff !important; /* 蓝色 - 六分相 */
+}
+.aspect-square {
+    background-color: #ff9999 !important; /* 红色 - 四分相 */
+}
+.aspect-trine {
+    background-color: #99ff99 !important; /* 绿色 - 三分相 */
+}
+.aspect-opposition {
+    background-color: #cc99ff !important; /* 紫色 - 冲相 */
+}
+
+.aspect-grid td:empty {
+    background-color: #f8f9fa; /* 空单元格浅灰色 */
+}
+
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .table {
+        font-size: 12px;
+    }
+    .aspect-grid th, .aspect-grid td {
+        min-width: 30px;
+        height: 30px;
+        font-size: 14px;
+    }
+}
+
+/* 容器样式 */
+.container {
+    max-width: 1200px;
+}
+
+/* 标题 */
+h3, h4 {
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+/* 覆盖 style.css 的潜在冲突 */
+#aspectGrid th, #aspectGrid td {
+    padding: 5px;
+    text-align: center;
+}
+.conjunction { background-color: #ffff99; }
+.opposition { background-color: #ff9999; }
+.trine { background-color: #99ff99; }
+.square { background-color: #ffcc99; }
+.sextile { background-color: #ccffcc; }
+
+.radar-container {
+    max-width: 500px;
+    margin: 20px auto;
+    min-height: 400px;
+    position: relative;
+    border: 1px solid #ddd; /* 调试边框 */
+}
+canvas {
+    display: block !important;
+    width: 100% !important;
+    height: 400px !important;
+    max-width: 500px;
+    max-height: 400px;
+}
+.trait-label {
+    margin: 5px;
+    font-size: 14px;
+    color: #333333;
+    padding: 6px 12px;
+}
+.bg-red { background-color: #ff9999; }
+.bg-orange { background-color: #ffd699; }
+.bg-yellow { background-color: #ffff99; }
+.bg-green { background-color: #99cc99; }
+.bg-blue { background-color: #9999ff; }
+.bg-purple { background-color: #cc99ff; }
+
+    /* ... 现有样式 ... */
+    .radar-labels {
+        margin-top: 10px;
+        text-align: center;
+    }
+    .radar-label {
+        display: inline-block;
+        margin: 5px;
+        padding: 4px 8px;
+        font-size: 12px;
+        border-radius: 4px;
+    }
+    .radar-label-positive-social {
+        border: 1px solid rgba(255, 182, 193, 1);
+        background-color: rgba(255, 182, 193, 0.5);
+    }
+    .radar-label-negative-social {
+        border: 1px solid rgba(173, 216, 230, 1);
+        background-color: rgba(173, 216, 230, 0.5);
+    }
+    .radar-label-positive-cognitive {
+        border: 1px solid rgba(173, 216, 230, 1);
+        background-color: rgba(173, 216, 230, 0.5);
+    }
+    .radar-label-negative-cognitive {
+        border: 1px solid rgba(255, 182, 193, 1);
+        background-color: rgba(255, 182, 193, 0.5);
+    }

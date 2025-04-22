@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星盘生成器</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="text-center">星盘生成器</h1>
+        <form id="chartForm" class="mt-4">
+            <div class="mb-3">
+                <label for="birthday" class="form-label">生日</label>
+                <input type="date" class="form-control" id="birthday" value="2002-06-05" required>
+            </div>
+            <div class="mb-3">
+                <label for="birthtime" class="form-label">出生时间</label>
+                <input type="time" class="form-control" id="birthtime" value="00:35" required>
+            </div>
+            <div class="mb-3">
+                <label for="location" class="form-label">出生地点</label>
+                <input type="text" class="form-control" id="location" value="Anyang, China" required>
+            </div>
+            <div class="mb-3">
+                <label for="house_system" class="form-label">宫位系统</label>
+                <select class="form-select" id="house_system" name="house_system">
+                    <option value="P" selected>Placidus</option>
+                    <option value="W">Whole Sign</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">生成星盘</button>
+        </form>
+        <div id="results" class="mt-5" style="display: none;">
+            <h3 class="text-center">星盘结果</h3>
+
+             <h2>性格分析</h2>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h3>社交与情绪风格</h3>
+                        <div class="radar-container">
+                            <canvas id="socialEmotionalChart"></canvas>
+                        </div>
+                        <div id="socialEmotionalLabels" class="radar-labels"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <h3>认知与行为模式</h3>
+                        <div class="radar-container">
+                            <canvas id="cognitiveBehavioralChart"></canvas>
+                        </div>
+                        <div id="cognitiveBehavioralLabels" class="radar-labels"></div>
+                    </div>
+                </div>
+                <h3>额外性格标签</h3>
+                <div id="traitLabels" class="mb-4"></div>
+
+
+            <h4>行星信息</h4>
+            <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>星体</th>
+                        <th>星座度数</th>
+                        <th>宫位</th>
+                        <th>逆行</th>
+                    </tr>
+                </thead>
+                <tbody id="planetTable"></tbody>
+            </table>
+
+            <h4>小行星与虚点</h4>
+            <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>星体/点</th>
+                        <th>星座度数</th>
+                        <th>宫位</th>
+                        <th>逆行</th>
+                    </tr>
+                </thead>
+                <tbody id="asteroidTable"></tbody>
+            </table>
+
+            <h4>相位表</h4>
+            <table class="table table-bordered aspect-grid">
+                <thead id="aspectGridHead"></thead>
+                <tbody id="aspectGrid"></tbody>
+            </table>
+
+            <h4>星体相位表</h4>
+            <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>相位</th>
+                        <th>方向</th>
+                        <th>容许度</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyAspectsTable"></tbody>
+            </table>
+
+            <h4>宫位表</h4>
+            <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>宫位</th>
+                        <th>星座度数</th>
+                        <th>宫主星</th>
+                        <th>飞入</th>
+                    </tr>
+                </thead>
+                <tbody id="houseTable"></tbody>
+            </table>
+        </div>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/script.js"></script>
+</body>
+</html>

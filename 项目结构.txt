@@ -1,0 +1,13 @@
+astrology_app/
+├── ephe/
+│   ├── seas_18.se1       # 主要行星 + Ceres, Pallas, Juno, Vesta
+│   ├── se02060.se1      # Chiron
+├── static/
+│   ├── css/
+│   │   └── style.css     # 自定义样式
+│   ├── js/
+│   │   └── script.js     # 前端逻辑
+├── templates/
+│   └── index.html        # 主页面
+├── app.py                # 后端逻辑
+├── requirements.txt      # 依赖列表
