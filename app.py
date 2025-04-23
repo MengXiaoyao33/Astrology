@@ -19,7 +19,7 @@ load_dotenv()  # 从.env文件加载环境变量
 OPENCAGE_API_KEY = os.getenv("OPENCAGE_API_KEY")  # 获取OpenCage API密钥，用于地理编码
 
 # 设置星历路径
-EPHE_PATH = "D:\\Astrology\\ephe"  # 定义星历文件存放路径
+EPHE_PATH = "ephe"  # 定义星历文件存放路径
 os.makedirs(EPHE_PATH, exist_ok=True)  # 如果路径不存在，创建目录，exist_ok=True避免重复创建报错
 # 检查星历文件是否存在
 if not os.path.exists(os.path.join(EPHE_PATH, 'seas_18.se1')):
