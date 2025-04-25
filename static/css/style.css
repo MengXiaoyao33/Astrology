@@ -122,6 +122,7 @@ th, td {
 /* 容器样式 */
 .container {
     max-width: 1200px;
+
 }
 
 /* 标题 */
@@ -142,39 +143,313 @@ h3, h4 {
 .sextile { background-color: #ccffcc; }
 
 .radar-container {
-    max-width: 500px;
-    margin: 20px auto;
-    min-height: 400px;
-    position: relative;
-    border: 1px solid #ddd; /* 调试边框 */
+    max-width: 500px;        /* 容器最大宽度限制 */
+    margin: 20px auto;       /* 上下边距20px，左右自动居中 */
+    min-height: 400px;       /* 最小高度保障布局空间 */
+    position: relative;      /* 创建相对定位上下文 */
+    border: 1px solid #ddd;  /* 调试用临时边框（正式使用建议删除） */
 }
+
 canvas {
-    display: block !important;
-    width: 100% !important;
-    height: 400px !important;
-    max-width: 500px;
-    max-height: 400px;
+    display: block !important;          /* 强制转为块级元素显示 */
+    width: 100% !important;             /* 宽度撑满父容器 */
+    height: 400px !important;           /* 固定高度设置 */
+    max-width: 500px;                   /* 最大宽度限制 */
+    max-height: 400px;                  /* 最大高度限制 */
 }
 .trait-label {
-    margin: 5px;
-    font-size: 14px;
-    color: #333333;
-    padding: 6px 12px;
+    margin: 5px;         /* 标签外间距：四周各5px的留白 */
+    font-size: 14px;     /* 文字大小：标准正文尺寸（约10.5pt） */
+    color: #333333;      /* 文字颜色：深灰色（非纯黑更柔和） */
+    padding: 6px 12px;   /* 内边距：上下6px/左右12px的呼吸空间 */
+    vertical-align: top; /* 强制顶对齐 */
 }
-.bg-red { background-color: #ff9999; }
-.bg-orange { background-color: #ffd699; }
-.bg-yellow { background-color: #ffff99; }
+.bg-red {
+      transform: scale(0.95);  /* 等比例缩小5% */
+      transform-origin: center;
+      position: relative;
+      font-weight: bold;
+      color: white;     /* 文字颜色 */
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: 0.3s;
+      /* 柔和的渐变背景 */
+      background:
+      linear-gradient(
+        45deg,
+        #a8edea 0%,
+        #fed6e3 25%,
+        #c3a9f6 50%,
+        #89d4cf 75%,
+        #a8edea 100%
+      );
+      background-size: 300% 300%;
+      animation: gradientFlow 3s ease infinite; /* 总循环时间（当前12秒） */
+      /* 精致边框 */
+      border: 3px solid rgba(255,255,255,0.3);
+      border-image: linear-gradient(45deg, #a8edea, #fed6e3) 1;
+      animation:
+      gradientFlow 3s ease infinite,
+      borderFlash 0.5s ease infinite;
+      /* 新增边框闪烁动画 */
+      @keyframes borderFlash {
+     0% { border-color: #a8edea; }
+     50% { border-color: #fed6e3; }
+     100% { border-color: #a8edea; }
+     }
+}
+    /* 简化光晕效果 */
+    .bg-red::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      right: -50%;
+      bottom: -50%;
+      background: linear-gradient(
+        45deg,
+        transparent 40%,
+        rgba(255,255,255,0.2) 50%,
+        transparent 60%
+      );
+      animation: rotate 2s linear infinite; /* 光晕旋转速度（当前8秒） */
+      opacity: 0.6;
+    }
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    /* 清新的悬停效果 */
+    .bg-red:hover {
+      box-shadow: 0 4px 20px rgba(168,237,234,0.3);
+      transform: translateY(-2px);
+    }
+    /* 文字强化 */
+    .bg-red span {
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+.bg-orange{
+  transform: scale(0.95);  /* 等比例缩小5% */
+  position: relative;
+  font-weight: bold;
+  color: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: 0.3s;
+
+  /* 鎏金渐变背景 */
+  background: linear-gradient(
+    135deg,
+    #ffd700 0%,
+    #ffec8b 25%,
+    #ffd700 50%,
+    #fff3a0 75%,
+    #ffd700 100%
+  );
+  background-size: 300% 300%;
+  animation: gradientFlow 3s ease infinite;
+
+  /* 金边效果 */
+  border: 3px solid rgba(255, 215, 0, 0.5);
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+/* 强化光晕效果 */
+.bg-orange::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  right: -50%;
+  bottom: -50%;
+  background: linear-gradient(
+    45deg,
+    transparent 40%,
+    rgba(255,255,255,0.6) 50%,
+    transparent 60%
+  );
+  animation: rotate 2s linear infinite;
+  mix-blend-mode: overlay;
+  opacity: 0.8;
+}
+
+/* 新增金沙特效 */
+.bg-orange::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+      radial-gradient(circle at 20% 30%,
+      rgba(255,255,255,0.3) 0%,
+      transparent 15%),
+    radial-gradient(circle at 80% 70%,
+      rgba(255,255,255,0.3) 0%,
+      transparent 15%);
+  animation: sparkle 2s ease infinite;
+}
+
+@keyframes gradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 强化悬停效果 */
+.bg-orange:hover {
+  transform: scale(1.05);
+  filter: brightness(1.2);
+  box-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+}
+
+/* 金字特效 */
+.bg-orange span {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(45deg, #fff3b0, #ffd700);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow:
+    0 0 8px rgba(255, 215, 0, 0.5),
+    0 2px 4px rgba(0,0,0,0.2);
+}
+#ffff99
+:root {
+  --obsidian: #2A2D34;      /* 理性之暗 */
+  --blood-rust: #3D1F23;    /* 锈化血迹 */
+  --toxic-moss: #1B4332;    /* 腐败苔藓 */
+  --bone: #B5A886;          /* 骸骨质感 */
+}
+.bg-yellow {
+  transform: scale(1);  /* 等比例缩小5% */
+  position: relative;
+  font:  12px/1.5,'Crimson Text', serif;
+  color: var(--bone);
+  border-radius: 3px;
+  overflow: hidden;
+  cursor: pointer;
+  /* 新增暗影特效 */
+  box-shadow:
+    inset 0 0 15px rgba(0,0,0,0.5),
+    0 3px 6px rgba(0,0,0,0.3);
+  /* 腐蚀金属背景 */
+    background:
+    linear-gradient(15deg,
+      var(--obsidian) 0%,
+      var(--blood-rust) 100%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0,0,0,0.2) 0px,
+      rgba(0,0,0,0.2) 2px,
+      transparent 2px,
+      transparent 4px
+    );
+  background-blend-mode: multiply;
+  box-shadow:
+    inset 0 0 12px rgba(27,67,50,0.3),
+    0 2px 4px rgba(0,0,0,0.4);
+  /* 神经脉冲效果 */
+  animation: neural-flicker 1s infinite;
+}
+/* 血迹纹理 */
+.bg-yellow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 70% 30%,
+    rgba(61,31,35,0.4) 0%,
+    transparent 40%
+  );
+  mix-blend-mode: hard-light;
+}
+/* 暗影脉动 */
+.bg-yellow::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    45deg,
+    transparent 40%,
+    rgba(0,0,0,0.6) 50%,
+    transparent 60%
+  );
+  animation: shadow-flow 2s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes erosion {
+  0% { transform: translate(0,0); }
+  50% { transform: translate(2px,1px); }
+  100% { transform: translate(0,0); }
+}
+
+@keyframes shadow-flow {
+  from { background-position: -100% 0; }
+  to { background-position: 200% 0; }
+}
+
+@keyframes neural-flicker {
+  0%,85%,100% { opacity: 0.95; }
+  90% { opacity: 0.87; }
+  95% { opacity: 0.98; }
+}
+/* 文字腐蚀效果 */
+.bg-yellow span {
+  position: relative;
+  z-index: 1;
+  text-shadow:
+    0 -1px 0 rgba(42,45,52,0.8),
+    0 0 3px rgba(181,168,134,0.3);
+}
+/* 悬停暴露本质 */
+.bg-yellow:hover {
+  transform: scale(1.03);
+  filter: brightness(1.2);
+   box-shadow:
+    inset 0 0 16px rgba(27,67,50,0.5),
+    0 4px 8px rgba(0,0,0,0.6);
+}
+
 .bg-green { background-color: #99cc99; }
 .bg-blue { background-color: #9999ff; }
 .bg-purple { background-color: #cc99ff; }
 
+
+//#ff9999;#ffd699;
+
+   .radar-label-container {
+    display: flex;
+    align-items: center;    /* 垂直居中 */
+    flex-wrap: wrap;        /* 允许换行 */
+    }
     /* ... 现有样式 ... */
     .radar-labels {
         margin-top: 10px;
         text-align: center;
+        align-items:center;
+        justify-content:center;
+
     }
     .radar-label {
         display: inline-block;
+        align-items:center;
+        justify-content:center;
         margin: 5px;
         padding: 4px 8px;
         font-size: 12px;

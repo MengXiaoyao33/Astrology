@@ -2554,7 +2554,7 @@ def score_responsibility(planet_info, asteroid_info, house_table, body_aspects):
     return score
 
 def score_curiosity(planet_info, asteroid_info, house_table, body_aspects):
-    score = 7.0
+    score = 3.0
     rules = []
     for name, condition, delta in rules:
         if condition():
@@ -2590,7 +2590,7 @@ def score_decisiveness(planet_info, asteroid_info, house_table, body_aspects):
     return score
 
 def score_adaptability(planet_info, asteroid_info, house_table, body_aspects):
-    score = 3.0
+    score = 7.0
     rules = []
     for name, condition, delta in rules:
         if condition():
@@ -2599,7 +2599,7 @@ def score_adaptability(planet_info, asteroid_info, house_table, body_aspects):
     return score
 
 def score_expression(planet_info, asteroid_info, house_table, body_aspects):
-    score = 3.0
+    score = 7.0
     rules = []
     for name, condition, delta in rules:
         if condition():
@@ -2608,7 +2608,7 @@ def score_expression(planet_info, asteroid_info, house_table, body_aspects):
     return score
 
 def score_trust(planet_info, asteroid_info, house_table, body_aspects):
-    score = 3.0
+    score = 7.0
     rules = []
     for name, condition, delta in rules:
         if condition():
@@ -2617,6 +2617,33 @@ def score_trust(planet_info, asteroid_info, house_table, body_aspects):
     return score
 
 def score_creativity(planet_info, asteroid_info, house_table, body_aspects):
+    score = 7.0
+    rules = []
+    for name, condition, delta in rules:
+        if condition():
+            score = max(0, min(10, score + delta))
+            print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+    return score
+
+def score_one(planet_info, asteroid_info, house_table, body_aspects):
+    score = 8.0
+    rules = []
+    for name, condition, delta in rules:
+        if condition():
+            score = max(0, min(10, score + delta))
+            print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+    return score
+
+def score_two(planet_info, asteroid_info, house_table, body_aspects):
+    score = 13.0
+    rules = []
+    for name, condition, delta in rules:
+        if condition():
+            score = max(0, min(10, score + delta))
+            print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+    return score
+
+def score_three(planet_info, asteroid_info, house_table, body_aspects):
     score = 3.0
     rules = []
     for name, condition, delta in rules:
@@ -2624,6 +2651,18 @@ def score_creativity(planet_info, asteroid_info, house_table, body_aspects):
             score = max(0, min(10, score + delta))
             print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
     return score
+
+
+
+
+
+
+
+
+
+
+
+
 
 def calculate_personality(planet_info, asteroid_info, house_table, body_aspects):
     """主函数，计算所有性格得分"""
@@ -2656,6 +2695,9 @@ def calculate_personality(planet_info, asteroid_info, house_table, body_aspects)
         "表达": score_expression(planet_info, asteroid_info, house_table, body_aspects),
         "信赖": score_trust(planet_info, asteroid_info, house_table, body_aspects),
         "创意": score_creativity(planet_info, asteroid_info, house_table, body_aspects),
+        "加1":score_one(planet_info, asteroid_info, house_table, body_aspects),
+        "加2":score_two(planet_info, asteroid_info, house_table, body_aspects),
+        "加3":score_three(planet_info, asteroid_info, house_table, body_aspects),
     }
 
     # 调试输出
