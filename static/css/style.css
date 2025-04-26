@@ -328,110 +328,44 @@ canvas {
     0 0 8px rgba(255, 215, 0, 0.5),
     0 2px 4px rgba(0,0,0,0.2);
 }
-#ffff99
-:root {
-  --obsidian: #2A2D34;      /* 理性之暗 */
-  --blood-rust: #3D1F23;    /* 锈化血迹 */
-  --toxic-moss: #1B4332;    /* 腐败苔藓 */
-  --bone: #B5A886;          /* 骸骨质感 */
-}
-.bg-yellow {
-  transform: scale(1);  /* 等比例缩小5% */
-  position: relative;
-  font:  12px/1.5,'Crimson Text', serif;
-  color: var(--bone);
-  border-radius: 3px;
-  overflow: hidden;
-  cursor: pointer;
-  /* 新增暗影特效 */
-  box-shadow:
-    inset 0 0 15px rgba(0,0,0,0.5),
-    0 3px 6px rgba(0,0,0,0.3);
-  /* 腐蚀金属背景 */
-    background:
-    linear-gradient(15deg,
-      var(--obsidian) 0%,
-      var(--blood-rust) 100%),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(0,0,0,0.2) 0px,
-      rgba(0,0,0,0.2) 2px,
-      transparent 2px,
-      transparent 4px
-    );
-  background-blend-mode: multiply;
-  box-shadow:
-    inset 0 0 12px rgba(27,67,50,0.3),
-    0 2px 4px rgba(0,0,0,0.4);
-  /* 神经脉冲效果 */
-  animation: neural-flicker 1s infinite;
-}
-/* 血迹纹理 */
-.bg-yellow::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 70% 30%,
-    rgba(61,31,35,0.4) 0%,
-    transparent 40%
-  );
-  mix-blend-mode: hard-light;
-}
-/* 暗影脉动 */
-.bg-yellow::after {
-  content: '';
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    45deg,
-    transparent 40%,
-    rgba(0,0,0,0.6) 50%,
-    transparent 60%
-  );
-  animation: shadow-flow 2s linear infinite;
-  opacity: 0.6;
-}
 
-@keyframes erosion {
-  0% { transform: translate(0,0); }
-  50% { transform: translate(2px,1px); }
-  100% { transform: translate(0,0); }
-}
 
-@keyframes shadow-flow {
-  from { background-position: -100% 0; }
-  to { background-position: 200% 0; }
+.bg-yellow{
+    transform: scale(0.95);  /* 等比例缩小5% */
+    display: inline-block;
+    padding: 8px 16px;
+    background: linear-gradient(145deg, #151515, #272727);
+    color: #e0e0e0;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border: 2px solid #4a4a4a;
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.8), inset 0 0 5px rgba(255, 0, 0, 0.2);
+    text-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+    position: relative;
+    overflow: hidden;
+    animation: flicker 2s infinite alternate;
+    transition: all 0.3s ease;
 }
-
-@keyframes neural-flicker {
-  0%,85%,100% { opacity: 0.95; }
-  90% { opacity: 0.87; }
-  95% { opacity: 0.98; }
-}
-/* 文字腐蚀效果 */
-.bg-yellow span {
-  position: relative;
-  z-index: 1;
-  text-shadow:
-    0 -1px 0 rgba(42,45,52,0.8),
-    0 0 3px rgba(181,168,134,0.3);
-}
-/* 悬停暴露本质 */
-.bg-yellow:hover {
-  transform: scale(1.03);
-  filter: brightness(1.2);
-   box-shadow:
-    inset 0 0 16px rgba(27,67,50,0.5),
-    0 4px 8px rgba(0,0,0,0.6);
-}
+.bg-yellow:hover { background: linear-gradient(145deg, #272727, #151515);
+    color: #ff3333; box-shadow: 0 0 25px rgba(255, 0, 0, 0.6); transform: scale(1.05); }
+.bg-yellow::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.3), transparent); animation: glitch 2.5s infinite; }
+@keyframes flicker { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+@keyframes glitch { 0% { left: -100%; } 100% { left: 100%; } }
+@keyframes text-flicker {
+    0% { text-shadow: 0 0 5px rgba(255, 0, 0, 0.6); }
+    50% { text-shadow: 0 0 7px rgba(255, 0, 0, 0.8); }
+    100% { text-shadow: 0 0 5px rgba(255, 0, 0, 0.6); } }
 
 .bg-green { background-color: #99cc99; }
 .bg-blue { background-color: #9999ff; }
 .bg-purple { background-color: #cc99ff; }
 
 
-//#ff9999;#ffd699;
+//#ff9999;#ffd699;#ffff99
 
    .radar-label-container {
     display: flex;
