@@ -433,3 +433,28 @@ canvas {
         border: 1px solid rgba(255, 182, 193, 1);
         background-color: rgba(255, 182, 193, 0.5);
     }
+<!-- 在页面底部添加 -->
+<script>
+if(/MicroMessenger/.test(navigator.userAgent)) {
+  const style = document.createElement('style');
+  style.textContent = `
+    /* 全局Flex补丁 */
+    [class*="flex"] {
+      display: -webkit-box !important;
+      display: flex !important;
+    }
+
+    /* 尺寸误差补偿 */
+    [class*="w-"] {
+      width: calc(100% - 2px) !important;
+    }
+
+    /* 层级提升 */
+    [class*="popup"] {
+      z-index: 9999 !important;
+      transform: translateZ(0);
+    }
+  `;
+  document.body.appendChild(style);
+}
+</script>
