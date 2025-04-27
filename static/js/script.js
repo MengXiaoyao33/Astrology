@@ -332,8 +332,8 @@ $(document).ready(function() {
         // 定义例外标签及其对应的颜色
         const specialTraits = {
             '幸运': 'sp-bg-color',  // 例外1 对应颜色1
-            '富贵': 'sp-bg-gold',   // 例外2 对应颜色2 //     '阴暗': 'sp-bg-dark'    // 例外3 对应颜色3
-
+            '富贵': 'sp-bg-gold',   // 例外2 对应颜色2 //     '阴暗': 'sp-bg-dark'
+// 例外3 对应颜色3
         };
         let labels = extraTraits
             .filter(([_, score]) => score >= 7.5)
