@@ -1,0 +1,5 @@
+cd D:\Astrology
+git add .
+git commit -m "Gengxin"
+git push origin main
+vercel --prod

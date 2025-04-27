@@ -198,9 +198,12 @@ $(document).ready(function() {
             '表达': '表达',
             '信赖': '信赖',
             '创意': '创意',
-            '加1':'加1',
-            '加2':'加2',
-            '加3':'加3'
+            '忠义': '忠义',
+            '加1': '加1',
+
+            '富贵': '富贵',
+            '幸运': '幸运',
+            '阴暗': '阴暗'
         };
 
         // 社交与情绪风格雷达图
@@ -326,15 +329,31 @@ $(document).ready(function() {
         // 额外性格标签（彩色轮换）
         const extraTraits = Object.entries(personality.extra_traits);
         const colors = ['bg-red', 'bg-orange', 'bg-yellow', 'bg-green', 'bg-blue', 'bg-purple'];
+        // 定义例外标签及其对应的颜色
+        const specialTraits = {
+            '幸运': 'sp-bg-color',  // 例外1 对应颜色1
+            '富贵': 'sp-bg-gold',   // 例外2 对应颜色2
+            '阴暗': 'sp-bg-dark'    // 例外3 对应颜色3
+        };
         let labels = extraTraits
-            .filter(([_, score]) => score >= 6)
+            .filter(([_, score]) => score >= 7.5)
             .map(([trait, score], index) => {
-                const colorClass = colors[index % colors.length];
-                return `<span class="badge trait-label ${colorClass}">${traitLabels[trait]}</span>`;
+                // 检查例外标签并分配颜色
+                let colorClass;
+                if (trait === '幸运') {
+                    colorClass = specialTraits['幸运'];
+                } else if (trait === '富贵') {
+                    colorClass = specialTraits['富贵'];
+                } else if (trait === '阴暗') {
+                    colorClass = specialTraits['阴暗'];
+                } else {
+                    colorClass = colors[index % colors.length]; // 否则使用轮换颜色
+                }
+            return `<span class="badge trait-label ${colorClass}">${traitLabels[trait]}</span>`;
             });
         const traitLabelsDiv = $('#traitLabels');
         if (labels.length === 0) {
-            traitLabelsDiv.html('<span>无符合条件的额外性格标签</span>');
+            traitLabelsDiv.html('<span>无符合条件的额外特征标签</span>');
         } else {
             traitLabelsDiv.html(labels.join(''));
         }

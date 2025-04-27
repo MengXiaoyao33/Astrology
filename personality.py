@@ -5,7 +5,9 @@
 输出：{ relative_traits: { trait: { score, label } }, extra_traits: { trait: score } }
 """
 
+
 import re
+from itertools import combinations
 
 # 星座分类
 FIRE_SIGNS = ["白羊座", "狮子座", "射手座"]
@@ -749,7 +751,7 @@ def score_inclusive_rigid(planet_info, asteroid_info, house_table, body_aspects)
     """计算包容 vs 刚性得分，基于星盘数据"""
     score = 4.5  # 基础分，设置为3.0以平衡包容/刚性（5分为分界）
     max_scores = {
-        "core_signs": 4.0,      # 核心星座倾向
+        "core_signs": 4.0,      # 核心星座
         "house_activity": 3.0,  # 宫位活跃度
         "aspect_influence": 3.0,  # 相位影响
         "typical_strengthening": 2.0,  # 典型强化
@@ -758,7 +760,7 @@ def score_inclusive_rigid(planet_info, asteroid_info, house_table, body_aspects)
     group_scores = {group: 0.0 for group in max_scores}
 
     rules = [
-        # 1. 核心星座倾向（最高4分）
+        # 1. 核心星座（最高4分）
         ("moon_venus_pisces", "月亮/金星在双鱼",
          lambda: sum(1.5 for p in planet_info if p[0] in ["Moon", "Venus"] and extract_sign_name(p[1]) == "双鱼座"), None, "core_signs"),
         ("sun_mercury_asc_pisces_cancer", "太阳/水星/上升在双鱼/巨蟹",
@@ -2270,7 +2272,7 @@ def score_independent_dependent(planet_info, asteroid_info, house_table, body_as
          lambda: sum(-0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
                      if (info["point1"] == "Mars" and info["point2"] == "Neptune" and info["aspect_type"] == "四分相") or
                         (info["point2"] == "Mars" and info["point1"] == "Neptune" and info["aspect_type"] == "四分相")), None, "aspect_influence"),
-        # 4. 典型强化组合（最高3分）
+        # 4. 典型强化（最高3分）
         ("sun_aries_uranus_trine", "太阳在白羊且与天王三分相",
          lambda: any(p[0] == "Sun" and extract_sign_name(p[1]) == "白羊座" for p in planet_info) and
                  any((info["point1"] == "Sun" and info["point2"] == "Uranus" and info["aspect_type"] == "三分相") or
@@ -2542,6 +2544,8 @@ def score_humor(planet_info, asteroid_info, house_table, body_aspects):
         if condition():
             score = max(0, min(10, score + delta))
             print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+    label = "幽默"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
     return score
 
 def score_responsibility(planet_info, asteroid_info, house_table, body_aspects):
@@ -2551,6 +2555,8 @@ def score_responsibility(planet_info, asteroid_info, house_table, body_aspects):
         if condition():
             score = max(0, min(10, score + delta))
             print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+    label = "负责"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
     return score
 
 def score_curiosity(planet_info, asteroid_info, house_table, body_aspects):
@@ -2560,6 +2566,8 @@ def score_curiosity(planet_info, asteroid_info, house_table, body_aspects):
         if condition():
             score = max(0, min(10, score + delta))
             print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+    label = "好奇"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
     return score
 
 def score_perseverance(planet_info, asteroid_info, house_table, body_aspects):
@@ -2569,15 +2577,208 @@ def score_perseverance(planet_info, asteroid_info, house_table, body_aspects):
         if condition():
             score = max(0, min(10, score + delta))
             print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+    label = "坚持"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
     return score
 
 def score_frankness(planet_info, asteroid_info, house_table, body_aspects):
-    score = 3.0
-    rules = []
-    for name, condition, delta in rules:
+    score = 3.5
+    max_scores = {
+        "core_signs": 4.0,  # 核心星座
+        "house_activity": 3.0,  # 宫位活跃
+        "aspect_influence": 3.0,  # 相位影响
+        "typical_strengthening": 2.0,  # 典型强化
+        "supplemental": 2.0  # 补充规则
+    }
+    group_scores = {group: 0.0 for group in max_scores}
+    rules = [
+        # 1. 核心星座（最高4分）
+        ("mars_aries_sagittarius_aquarius", "火星在白羊/射手/水瓶",
+         lambda: sum(1.5 for p in planet_info if p[0] == "Mars" and
+                     extract_sign_name(p[1]) in ["白羊座", "射手座", "水瓶座"]), None, "core_signs"),
+        ("mercury_sagittarius_aquarius", "水星在射手/水瓶",
+         lambda: sum(1.5 for p in planet_info if p[0] == "Mercury" and
+                     extract_sign_name(p[1]) in ["射手座", "水瓶座"]), None, "core_signs"),
+        ("asc_sun_aries_sagittarius", "上升/太阳在白羊/射手",
+         lambda: sum (1.0 for p in planet_info if p[0] in ["Asc","Sun"] and
+                    extract_sign_name(p[1]) in ["白羊座","射手座"]),None, "core_signs"),
+        ("moon_aries", "月亮在白羊",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Moon" and
+                     extract_sign_name(p[1]) == "白羊座"), None, "core_signs"),
+        ("mercury_scorpio_pisces", "水星在天蝎/双鱼",
+         lambda: sum(-1.5 for p in planet_info if p[0] == "Mercury" and
+                     extract_sign_name(p[1]) in ["天蝎座", "双鱼座"]), None, "core_signs"),
+        ("mercury_cancer", "水星在巨蟹",
+         lambda: sum(-1.0 for p in planet_info if p[0] == "Mercury" and
+                     extract_sign_name(p[1]) == ["巨蟹座"]), None, "core_signs"),
+    ("mercury_gemini", "水星在双子",
+     lambda: sum(-1.0 for p in planet_info if p[0] == "Mercury" and
+                 extract_sign_name(p[1]) == ["双子座"]), None, "core_signs"),
+    ("mars_gemini", "火星在双子",
+    lambda: sum(-0.5 for p in planet_info if p[0] == "Mars" and
+                extract_sign_name(p[1]) == ["双子座"]), None, "core_signs"),
+    # 2. 宫位活跃（最高3分）
+    ("mercury_1st_3rd_9th", "水星在1/3/9宫",
+     lambda: sum(1.5 for p in planet_info if p[0] == "Mercury" and p[2] in ["1宫", "3宫", "9宫"]), None, "house_activity"),
+    ("mars_3rd", "火星在3宫",
+     lambda: sum(1.0 for p in planet_info if p[0] == "Mars" and p[2] == "3宫"), None, "house_activity"),
+    ("asc_sun_1st", "上升/太阳在1宫",
+     lambda: sum(1.0 for p in planet_info if p[0] in["Asc", "Sun"] and p[2] == "1宫"),None, "house_activity"),
+     ("mercury_12th", "水星在12宫",
+     lambda: sum(-1.5 for p in planet_info if p[0] == "Mercury" and p[2] == "12宫"), None, "house_activity"),
+    ("mars_12th", "火星在12宫",
+     lambda: sum(-1.0 for p in planet_info if p[0] == "Mars" and p[2] == "12宫"), None, "house_activity"),
+    ("moon_12th", "月亮在12宫",
+     lambda: sum(-0.5 for p in planet_info if p[0] == "Moon" and p[2] == "12宫"), None, "house_activity"),
+    ("mercury_8th", "水星在8宫",
+     lambda: sum(-1.0 for p in planet_info if p[0] == "Mercury" and p[2] == "8宫"), None, "house_activity"),
+    # 3. 相位影响（最高3分）
+    ("mercury_mars_conj_trine", "水星与火星合相/三分相",
+     lambda: sum(1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+    if ((info["point1"] == "Mercury" and info["point2"] == "Mars") or
+        (info["point2"] == "Mercury" and info["point1"] == "Mars")) and
+        info["aspect_type"] in ["合相", "三分相"]), None, "aspect_influence"),
+        ("mercury_mars_sextile", "水星与火星六分相",
+         lambda: sum(0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+    if ((info["point1"] == "Mercury" and info["point2"] == "Mars") or
+        (info["point2"] == "Mercury" and info["point1"] == "Mars")) and
+        info["aspect_type"] == "六分相"), None, "aspect_influence"),
+        ("mercury_jupiter_trine", "水星与木星三分相",
+         lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+    if ((info["point1"] == "Mercury" and info["point2"] == "Jupiter") or
+        (info["point2"] == "Mercury" and info["point1"] == "Jupiter")) and
+        info["aspect_type"] == "三分相"), None, "aspect_influence"),
+        ("mercury_sun_conj", "水星与太阳合相",
+         lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+    if ((info["point1"] == "Mercury" and info["point2"] == "Sun") or
+        (info["point2"] == "Mercury" and info["point1"] == "Sun")) and
+        info["aspect_type"] == "合相"), None, "aspect_influence"),
+        ("mercury_neptune_conj_opposition_square", "水星与海王合相/冲相/四分相",
+         lambda: sum(-1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+    if ((info["point1"] == "Mercury" and info["point2"] == "Neptune") or
+        (info["point2"] == "Mercury" and info["point1"] == "Neptune")) and
+        info["aspect_type"] in ["合相", "冲相", "四分相"]), None, "aspect_influence"),
+        ("mercury_pluto_conj_square", "水星与冥王合相/四分相",
+         lambda: sum(-1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+    if ((info["point1"] == "Mercury" and info["point2"] == "Pluto") or
+        (info["point2"] == "Mercury" and info["point1"] == "Pluto")) and
+        info["aspect_type"] in ["合相", "四分相"]), None, "aspect_influence"),
+        ("mercury_pluto_opposition", "水星与冥王冲相",
+         lambda: sum(-0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+    if ((info["point1"] == "Mercury" and info["point2"] == "Pluto") or
+        (info["point2"] == "Mercury" and info["point1"] == "Pluto")) and
+        info["aspect_type"] == "冲相"), None, "aspect_influence"),
+        ("mercury_uranus_conj_trine_sextile", "水星与天王合相/三分相/六分相",
+         lambda: sum(-0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+    if ((info["point1"] == "Mercury" and info["point2"] == "Uranus") or
+        (info["point2"] == "Mercury" and info["point1"] == "Uranus")) and
+        info["aspect_type"] in ["合相", "三分相", "六分相"]), None, "aspect_influence"),
+        ("mercury_uranus_opposition_square", "水星与天王冲相/四分相",
+         lambda: sum(-1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+    if ((info["point1"] == "Mercury" and info["point2"] == "Uranus") or
+        (info["point2"] == "Mercury" and info["point1"] == "Uranus")) and
+        info["aspect_type"] in ["冲相", "四分相"]), None, "aspect_influence"),
+        # 4. 典型强化（最高3分）
+        ("mercury_sagittarius_jupiter_trine_mars_sagittarius", "水星在射手且与木星三分相+火星在射手",
+         lambda: any(p[0] == "Mercury" and extract_sign_name(p[1]) == "射手座" for p in planet_info) and
+                 any(p[0] == "Mars" and extract_sign_name(p[1]) == "射手座" for p in planet_info) and
+                 any((info["point1"] == "Mercury" and info["point2"] == "Jupiter" and info[
+                     "aspect_type"] == "三分相") or
+    (info["point2"] == "Mercury" and info["point1"] == "Jupiter" and info["aspect_type"] == "三分相")
+    for a in body_aspects for info in[extract_aspect_info(a["aspect"])]), 1.0, "typical_strengthening"),
+    ("mercury_sagittarius_9th_mars_trine", "水星在射手且在9宫且与火星三分相",
+    lambda: any(p[0] == "Mercury" and extract_sign_name(p[1]) == "射手座" and p[2] == "9宫" for p in planet_info) and
+            any((info["point1"] == "Mercury" and info["point2"] == "Mars" and info["aspect_type"] == "三分相") or
+    (info["point2"] == "Mercury" and info["point1"] == "Mars" and info["aspect_type"] == "三分相")
+    for a in body_aspects for info in[extract_aspect_info(a["aspect"])]), 1.0, "typical_strengthening"),
+    ("mercury_aquarius_9th_mars_sextile", "水星在水瓶且在9宫且与火星六分相",
+    lambda: any(p[0] == "Mercury" and extract_sign_name(p[1]) == "水瓶座" and p[2] == "9宫" for p in planet_info) and
+            any((info["point1"] == "Mercury" and info["point2"] == "Mars" and info["aspect_type"] == "六分相") or
+    (info["point2"] == "Mercury" and info["point1"] == "Mars" and info["aspect_type"] == "六分相")
+    for a in body_aspects for info in[extract_aspect_info(a["aspect"])]), 1.0, "typical_strengthening"),
+    ("mars_aries_mercury_1st_sun_conj", "火星在白羊+水星在1宫且与太阳合相",
+    lambda: any(p[0] == "Mars" and extract_sign_name(p[1]) == "白羊座" for p in planet_info) and
+            any(p[0] == "Mercury" and p[2] == "1宫" for p in planet_info) and
+            any((info["point1"] == "Mercury" and info["point2"] == "Sun" and info["aspect_type"] == "合相") or
+    (info["point2"] == "Mercury" and info["point1"] == "Sun" and info["aspect_type"] == "合相")
+    for a in body_aspects for info in[extract_aspect_info(a["aspect"])]), 1.0, "typical_strengthening"),
+    ("moon_aries_mars_3rd_mercury_jupiter_trine", "月亮在白羊+火星在3宫+水星与木星三分相",
+    lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "白羊座" for p in planet_info) and
+            any(p[0] == "Mars" and p[2] == "3宫" for p in planet_info) and
+            any((info["point1"] == "Mercury" and info["point2"] == "Jupiter" and info["aspect_type"] == "三分相") or
+    (info["point2"] == "Mercury" and info["point1"] == "Jupiter" and info["aspect_type"] == "三分相")
+    for a in body_aspects for info in[extract_aspect_info(a["aspect"])]), 1.0, "typical_strengthening"),
+    ("mercury_scorpio_12th_pluto_conj", "水星在天蝎且在12宫且与冥王合相",
+    lambda: any(p[0] == "Mercury" and extract_sign_name(p[1]) == "天蝎座" and p[2] == "12宫" for p in planet_info) and
+            any((info["point1"] == "Mercury" and info["point2"] == "Pluto" and info["aspect_type"] == "合相") or
+    (info["point2"] == "Mercury" and info["point1"] == "Pluto" and info["aspect_type"] == "合相")
+    for a in body_aspects for info in[extract_aspect_info(a["aspect"])]), -1.0, "typical_strengthening"),
+    ("mercury_pisces_neptune_square_mars_12th", "水星在双鱼且与海王四分相+火星在12宫",
+    lambda: any(p[0] == "Mercury" and extract_sign_name(p[1]) == "双鱼座" for p in planet_info) and
+            any(p[0] == "Mars" and p[2] == "12宫" for p in planet_info) and
+            any((info["point1"] == "Mercury" and info["point2"] == "Neptune" and info["aspect_type"] == "四分相") or
+    (info["point2"] == "Mercury" and info["point1"] == "Neptune" and info["aspect_type"] == "四分相")
+    for a in body_aspects for info in[extract_aspect_info(a["aspect"])]), -1.0, "typical_strengthening"),
+    ("moon_scorpio_mercury_8th_pluto_opposition", "月亮在天蝎+水星在8宫且与冥王冲相",
+    lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "天蝎座" for p in planet_info) and
+            any(p[0] == "Mercury" and p[2] == "8宫" for p in planet_info) and
+            any((info["point1"] == "Mercury" and info["point2"] == "Pluto" and info["aspect_type"] == "冲相") or
+    (info["point2"] == "Mercury" and info["point1"] == "Pluto" and info["aspect_type"] == "冲相")
+    for a in body_aspects for info in[extract_aspect_info(a["aspect"])]), -1.0, "typical_strengthening"),
+    # 5. 补充规则（最高2分）
+    ("chiron_1st_6th_12th_mercury_conj_trine", "凯龙星在1/6/12宫且与水星合相/三分相",
+    lambda: any(p[0] == "Chiron" and p[2] in ["1宫", "6宫", "12宫"] for p in asteroid_info) and
+            any(((info["point1"] == "Chiron" and info["point2"] == "Mercury") or
+                 (info["point2"] == "Chiron" and info["point1"] == "Mercury")) and
+    info["aspect_type"] in ["合相", "三分相"]
+    for a in body_aspects for info in[extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+    ("chiron_3rd_uranus_neptune_pluto_square_opposition", "凯龙星在3宫且与天王/海王/冥王四分相/冲相",
+    lambda: any(p[0] == "Chiron" and p[2] == "3宫" for p in asteroid_info) and
+            any(((info["point1"] == "Chiron" and info["point2"] in ["Uranus", "Neptune", "Pluto"]) or
+                 (info["point2"] == "Chiron" and info["point1"] in ["Uranus", "Neptune", "Pluto"])) and
+    info["aspect_type"] in ["四分相", "冲相"]
+    for a in body_aspects for info in[extract_aspect_info(a["aspect"])]), -1.0, "supplemental"),
+    ("lilith_aries_1st", "莉莉丝在白羊座且在1宫",
+    lambda: any(p[0] == "Lilith" and extract_sign_name(p[1]) == "白羊座" and p[2] == "1宫" for p in
+                asteroid_info), 1.0, "supplemental"),
+    ("lilith_7th_neptune_square_opposition", "莉莉丝在7宫且与海王冲相/四分相",
+     lambda: any(p[0] == "Lilith" and p[2] == "7宫" for p in asteroid_info) and
+             any(((info["point1"] == "Lilith" and info["point2"] == "Neptune") or
+                  (info["point2"] == "Lilith" and info["point1"] == "Neptune")) and
+    info["aspect_type"] in ["冲相", "四分相"]
+    for a in body_aspects for info in[extract_aspect_info(a["aspect"])]), -1.0, "supplemental"),
+    ("north_node_aries_sagittarius_7th_9th", "北交点在白羊/射手且在7/9宫",
+    lambda: any(p[0] == "North_node" and extract_sign_name(p[1]) in ["白羊座", "射手座"] and p[2] in ["7宫", "9宫"]
+    for p in asteroid_info), 1.0, "supplemental"),
+    ("south_node_libra_7th", "南交点在天秤座且在7宫",
+    lambda: any(p[0] == "South_node" and extract_sign_name(p[1]) == "天秤座" and p[2] == "7宫" for p in asteroid_info),
+            -1.0, "supplemental"),
+    ("south_node_pisces_12th", "南交点在双鱼且在12宫",
+     lambda: any(
+         p[0] == "South_node" and extract_sign_name(p[1]) == "双鱼座" and p[2] == "12宫" for p in asteroid_info),
+     -1.0, "supplemental"),
+    ("fortune_aquarius_11th", "福点在水瓶座且在11宫",
+     lambda: any(p[0] == "Fortune" and extract_sign_name(p[1]) == "水瓶座" and p[2] == "11宫" for p in asteroid_info),
+     1.0, "supplemental"),
+    ("moon_gemini_chiron_12th", "月亮在双子+凯龙星在12宫",
+     lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "双子座" for p in planet_info) and
+             any(p[0] == "Chiron" and p[2] == "12宫" for p in asteroid_info), -1.0, "supplemental"),
+    ]
+
+    for name, description, condition, delta, group in rules:
         if condition():
-            score = max(0, min(10, score + delta))
-            print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+            applied_delta = delta if delta is not None else condition()
+            if group_scores[group] + applied_delta > max_scores[group]:
+                applied_delta = max_scores[group] - group_scores[group]
+            if group_scores[group] + applied_delta < -max_scores[group]:
+                applied_delta = -(max_scores[group] + group_scores[group])
+            score = max(0, score + applied_delta)
+            group_scores[group] += applied_delta
+            print( f"规则触发: {description} ({name})，得分变化: {applied_delta:+.2f}，当前总分: {score:.2f}，{group} 组得分: {group_scores[group]:+.2f}")
+
+
+    label = "坦率"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
     return score
 
 def score_decisiveness(planet_info, asteroid_info, house_table, body_aspects):
@@ -2587,63 +2788,415 @@ def score_decisiveness(planet_info, asteroid_info, house_table, body_aspects):
         if condition():
             score = max(0, min(10, score + delta))
             print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+    label = "果断"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
     return score
 
 def score_adaptability(planet_info, asteroid_info, house_table, body_aspects):
-    score = 7.0
+    score = 3.0
     rules = []
     for name, condition, delta in rules:
         if condition():
             score = max(0, min(10, score + delta))
             print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+    label = "适应"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
     return score
 
 def score_expression(planet_info, asteroid_info, house_table, body_aspects):
-    score = 7.0
+    score = 3.0
     rules = []
     for name, condition, delta in rules:
         if condition():
             score = max(0, min(10, score + delta))
             print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+    label = "表达"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
     return score
 
 def score_trust(planet_info, asteroid_info, house_table, body_aspects):
-    score = 7.0
-    rules = []
-    for name, condition, delta in rules:
+    score = 4.5  # 基础分
+    max_scores = {
+        "core_signs": 4.0,  # 核心星座
+        "house_activity": 3.0,  # 宫位活跃
+        "aspect_influence": 3.0,  # 相位影响
+        "typical_strengthening": 2.0,  # 典型强化
+        "supplemental": 2.0  # 补充规则
+    }
+    group_scores = {group: 0.0 for group in max_scores}
+    rules = [
+        # 1. 核心星座（最高4分）
+        ("moon_venus_pisces_cancer", "月亮/金星在双鱼/巨蟹",
+         lambda: sum(1.5 for p in planet_info if p[0] in ["Moon", "Venus"] and
+                     extract_sign_name(p[1]) in ["双鱼座", "巨蟹座"]), None, "core_signs"),
+        ("mercury_pisces_sagittarius", "水星在双鱼/射手",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Mercury" and
+                     extract_sign_name(p[1]) in ["双鱼座", "射手座"]), None, "core_signs"),
+        ("asc_sun_pisces_cancer", "上升/太阳在双鱼/巨蟹",
+         lambda: sum(1.0 for p in planet_info if p[0] in ["Asc", "Sun"] and
+                     extract_sign_name(p[1]) in ["双鱼座", "巨蟹座"]), None, "core_signs"),
+        ("moon_venus_scorpio_capricorn", "月亮/金星在天蝎/摩羯",
+         lambda: sum(-1.5 for p in planet_info if p[0] in ["Moon", "Venus"] and
+                     extract_sign_name(p[1]) in ["天蝎座", "摩羯座"]), None, "core_signs"),
+        ("mercury_scorpio_capricorn", "水星在天蝎/摩羯",
+         lambda: sum(-1.0 for p in planet_info if p[0] == "Mercury" and
+                     extract_sign_name(p[1]) in ["天蝎座", "摩羯座"]), None, "core_signs"),
+        # 2. 宫位活跃（最高3分）
+        ("moon_venus_4th_12th", "月亮/金星在4宫/12宫",
+         lambda: sum(1.5 for p in planet_info if p[0] in ["Moon", "Venus"] and p[2] in ["4宫", "12宫"]), None,
+         "house_activity"),
+        ("mercury_9th", "水星在9宫",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Mercury" and p[2] == "9宫"), None, "house_activity"),
+        ("moon_8th", "月亮在8宫",
+         lambda: sum(-1.0 for p in planet_info if p[0] == "Moon" and p[2] == "8宫"), None, "house_activity"),
+        ("mercury_8th_12th", "水星在8宫/12宫",
+         lambda: sum(-1.0 for p in planet_info if p[0] == "Mercury" and p[2] in ["8宫", "12宫"]), None,
+         "house_activity"),
+        ("venus_8th", "金星在8宫",
+         lambda: sum(-0.5 for p in planet_info if p[0] == "Venus" and p[2] == "8宫"), None, "house_activity"),
+        # 3. 相位影响（最高3分）
+        ("moon_venus_neptune_conj_trine", "月亮/金星与海王合相/三分相",
+         lambda: sum(1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] in ["Moon", "Venus"] and info["point2"] == "Neptune") or
+                         (info["point2"] in ["Moon", "Venus"] and info["point1"] == "Neptune")) and
+                     info["aspect_type"] in ["合相", "三分相"]), None, "aspect_influence"),
+        ("moon_venus_neptune_sextile", "月亮/金星与海王六分相",
+         lambda: sum(0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] in ["Moon", "Venus"] and info["point2"] == "Neptune") or
+                         (info["point2"] in ["Moon", "Venus"] and info["point1"] == "Neptune")) and
+                     info["aspect_type"] == "六分相"), None, "aspect_influence"),
+        ("mercury_jupiter_trine", "水星与木星三分相",
+         lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Mercury" and info["point2"] == "Jupiter") or
+                         (info["point2"] == "Mercury" and info["point1"] == "Jupiter")) and
+                     info["aspect_type"] == "三分相"), None, "aspect_influence"),
+        ("moon_pluto_conj_opposition_square", "月亮与冥王合相/冲相/四分相",
+         lambda: sum(-1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Moon" and info["point2"] == "Pluto") or
+                         (info["point2"] == "Moon" and info["point1"] == "Pluto")) and
+                     info["aspect_type"] in ["合相", "冲相", "四分相"]), None, "aspect_influence"),
+        ("mercury_pluto_conj_opposition_square", "水星与冥王合相/冲相/四分相",
+         lambda: sum(-1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Mercury" and info["point2"] == "Pluto") or
+                         (info["point2"] == "Mercury" and info["point1"] == "Pluto")) and
+                     info["aspect_type"] in ["合相", "冲相", "四分相"]), None, "aspect_influence"),
+        ("mercury_neptune_trine_sextile", "水星与海王三分相/六分相",
+         lambda: sum(0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Mercury" and info["point2"] == "Neptune") or
+                         (info["point2"] == "Mercury" and info["point1"] == "Neptune")) and
+                     info["aspect_type"] in ["三分相", "六分相"]), None, "aspect_influence"),
+        ("moon_saturn_conj_square", "月亮与土星合相/四分相",
+         lambda: sum(-1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Moon" and info["point2"] == "Saturn") or
+                         (info["point2"] == "Moon" and info["point1"] == "Saturn")) and
+                     info["aspect_type"] in ["合相", "四分相"]), None, "aspect_influence"),
+        # 4. 典型强化（最高3分）
+        ("moon_pisces_neptune_trine_venus_pisces", "月亮在双鱼且与海王三分相+金星在双鱼",
+         lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "双鱼座" for p in planet_info) and
+                 any(p[0] == "Venus" and extract_sign_name(p[1]) == "双鱼座" for p in planet_info) and
+                 any((info["point1"] == "Moon" and info["point2"] == "Neptune" and info["aspect_type"] == "三分相") or
+                     (info["point2"] == "Moon" and info["point1"] == "Neptune" and info["aspect_type"] == "三分相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0,
+         "typical_strengthening"),
+        ("venus_cancer_mercury_sagittarius_9th", "金星在巨蟹+水星在射手且在9宫",
+         lambda: any(p[0] == "Venus" and extract_sign_name(p[1]) == "巨蟹座" for p in planet_info) and
+                 any(p[0] == "Mercury" and extract_sign_name(p[1]) == "射手座" and p[2] == "9宫" for p in planet_info),
+         1.0, "typical_strengthening"),
+        ("moon_4th_venus_12th_mercury_jupiter_trine", "月亮在4宫+金星在12宫+水星与木星三分相",
+         lambda: any(p[0] == "Moon" and p[2] == "4宫" for p in planet_info) and
+                 any(p[0] == "Venus" and p[2] == "12宫" for p in planet_info) and
+                 any((info["point1"] == "Mercury" and info["point2"] == "Jupiter" and info[
+                     "aspect_type"] == "三分相") or
+                     (info["point2"] == "Mercury" and info["point1"] == "Jupiter" and info["aspect_type"] == "三分相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0,
+         "typical_strengthening"),
+        ("moon_scorpio_mercury_8th_pluto_conj", "月亮在天蝎+水星在8宫且与冥王合相",
+         lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "天蝎座" for p in planet_info) and
+                 any(p[0] == "Mercury" and p[2] == "8宫" for p in planet_info) and
+                 any((info["point1"] == "Mercury" and info["point2"] == "Pluto" and info["aspect_type"] == "合相") or
+                     (info["point2"] == "Mercury" and info["point1"] == "Pluto" and info["aspect_type"] == "合相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0,
+         "typical_strengthening"),
+        ("moon_cancer_neptune_sextile_trine_venus_4th", "月亮在巨蟹且与海王六分相/三分相+金星在4宫",
+         lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "巨蟹座" for p in planet_info) and
+                 any(p[0] == "Venus" and p[2] == "4宫" for p in planet_info) and
+                 any((info["point1"] == "Moon" and info["point2"] == "Neptune" and info["aspect_type"] in ["六分相",
+                                                                                                           "三分相"]) or
+                     (info["point2"] == "Moon" and info["point1"] == "Neptune" and info["aspect_type"] in ["六分相",
+                                                                                                           "三分相"])
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0,
+         "typical_strengthening"),
+        ("mercury_8th_pluto_square_opposition", "水星在8宫且与冥王四分相/冲相",
+         lambda: any(p[0] == "Mercury" and p[2] == "8宫" for p in planet_info) and
+                 any((info["point1"] == "Mercury" and info["point2"] == "Pluto" and info["aspect_type"] in ["四分相",
+                                                                                                            "冲相"]) or
+                     (info["point2"] == "Mercury" and info["point1"] == "Pluto" and info["aspect_type"] in ["四分相",
+                                                                                                            "冲相"])
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0,
+         "typical_strengthening"),
+        ("venus_capricorn_mercury_scorpio_moon_8th", "金星在摩羯+水星在天蝎+月亮在8宫",
+         lambda: any(p[0] == "Venus" and extract_sign_name(p[1]) == "摩羯座" for p in planet_info) and
+                 any(p[0] == "Mercury" and extract_sign_name(p[1]) == "天蝎座" for p in planet_info) and
+                 any(p[0] == "Moon" and p[2] == "8宫" for p in planet_info), -1.0, "typical_strengthening"),
+        ("moon_capricorn_saturn_conj_mercury_12th", "月亮在摩羯且与土星合相+水星在12宫",
+         lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "摩羯座" for p in planet_info) and
+                 any(p[0] == "Mercury" and p[2] == "12宫" for p in planet_info) and
+                 any((info["point1"] == "Moon" and info["point2"] == "Saturn" and info["aspect_type"] == "合相") or
+                     (info["point2"] == "Moon" and info["point1"] == "Saturn" and info["aspect_type"] == "合相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0,
+         "typical_strengthening"),
+        ("moon_pisces_neptune_7th", "月亮在双鱼+海王星在7宫",
+         lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "双鱼座" for p in planet_info) and
+                 any(p[0] == "Neptune" and p[2] == "7宫" for p in planet_info), 1.0, "typical_strengthening"),
+        # 5. 补充规则（最高2分）
+        ("north_node_pisces_12th", "北交点在双鱼且在12宫",
+         lambda: any(
+             p[0] == "North_node" and extract_sign_name(p[1]) == "双鱼座" and p[2] == "12宫" for p in asteroid_info),
+         1.0, "supplemental"),
+        ("north_node_pisces_neptune_conj", "北交点在双鱼且与海王合相",
+         lambda: any(p[0] == "North_node" and extract_sign_name(p[1]) == "双鱼座" for p in asteroid_info) and
+                 any(((info["point1"] == "North_node" and info["point2"] == "Neptune") or
+                      (info["point2"] == "North_node" and info["point1"] == "Neptune")) and
+                     info["aspect_type"] == "合相"
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("south_node_sagittarius_9th", "南交点在射手且在9宫",
+         lambda: any(
+             p[0] == "South_node" and extract_sign_name(p[1]) == "射手座" and p[2] == "9宫" for p in asteroid_info),
+         1.0, "supplemental"),
+        ("south_node_cancer_4th", "南交点在巨蟹座且在4宫",
+         lambda: any(
+             p[0] == "South_node" and extract_sign_name(p[1]) == "巨蟹座" and p[2] == "4宫" for p in asteroid_info),
+         2.0, "supplemental"),
+        ("venus_cancer_chiron_4th", "金星在巨蟹+凯龙星在4宫",
+         lambda: any(p[0] == "Venus" and extract_sign_name(p[1]) == "巨蟹座" for p in planet_info) and
+                 any(p[0] == "Chiron" and p[2] == "4宫" for p in asteroid_info), 1.0, "supplemental"),
+        ("lilith_11th_sun_libra", "莉莉丝在11宫且太阳在天秤",
+         lambda: any(p[0] == "Lilith" and p[2] == "11宫" for p in asteroid_info) and
+                 any(p[0] == "Sun" and extract_sign_name(p[1]) == "天秤座" for p in planet_info), 1.0, "supplemental"),
+        ("lilith_aquarius_11th", "莉莉丝在水瓶座且在11宫",
+         lambda: any(
+             p[0] == "Lilith" and extract_sign_name(p[1]) == "水瓶座" and p[2] == "11宫" for p in asteroid_info),-1.0, "supplemental"),
+
+    ]
+
+    for name, description, condition, delta, group in rules:
         if condition():
-            score = max(0, min(10, score + delta))
-            print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+            applied_delta = delta if delta is not None else condition()
+            if group_scores[group] + applied_delta > max_scores[group]:
+                applied_delta = max_scores[group] - group_scores[group]
+            if group_scores[group] + applied_delta < -max_scores[group]:
+                applied_delta = -(max_scores[group] + group_scores[group])
+            score = max(0, score + applied_delta)
+            group_scores[group] += applied_delta
+            print(f"规则触发: {description} ({name})，得分变化: {applied_delta:+.2f}，当前总分: {score:.2f}，{group} 组得分: {group_scores[group]:+.2f}")
+
+    label = "信赖"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
     return score
 
 def score_creativity(planet_info, asteroid_info, house_table, body_aspects):
-    score = 7.0
+    score = 3.0
     rules = []
     for name, condition, delta in rules:
         if condition():
             score = max(0, min(10, score + delta))
             print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
+    label = "创意"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
+    return score
+
+
+
+def score_loyalty(planet_info, asteroid_info, house_table, body_aspects):
+    score = 5.0  # 基础分
+    max_scores = {
+        "core_signs": 4.0,  # 核心星座
+        "house_activity": 3.0,  # 宫位活跃
+        "aspect_influence": 3.0,  # 相位影响
+        "typical_strengthening": 2.0,  # 典型强化
+        "supplemental": 2.0  # 补充规则
+    }
+    group_scores = {group: 0.0 for group in max_scores}
+    rules = [
+        # 1. 核心星座（最高4分）
+        ("mars_aries_leo", "火星在白羊/狮子",
+         lambda: sum(1.5 for p in planet_info if p[0] == "Mars" and
+                     extract_sign_name(p[1]) in ["白羊座", "狮子座"]), None, "core_signs"),
+        ("mars_sagittarius", "火星在射手",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Mars" and
+                     extract_sign_name(p[1]) == "射手座"), None, "core_signs"),
+        ("mars_aquarius", "火星在水瓶",
+         lambda: sum(-1.0 for p in planet_info if p[0] == "Mars" and
+                     extract_sign_name(p[1]) == "水瓶座"), None, "core_signs"),
+        ("sun_leo_sagittarius", "太阳在狮子/射手",
+         lambda: sum(1.5 for p in planet_info if p[0] == "Sun" and
+                     extract_sign_name(p[1]) in ["狮子座", "射手座"]), None, "core_signs"),
+        ("sun_aries", "太阳在白羊",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Sun" and
+                     extract_sign_name(p[1]) == "白羊座"), None, "core_signs"),
+        ("moon_leo_cancer", "月亮在狮子/巨蟹",
+        lambda: sum(1.0 for p in planet_info if p[0] == "Moon" and
+                    extract_sign_name(p[1]) in ["狮子座", "巨蟹座"]), None, "core_signs"),
+        ("venus_aries_sagittarius", "金星在白羊/射手",
+        lambda: sum(1.0 for p in planet_info if p[0] == "Venus" and
+                    extract_sign_name(p[1]) in ["白羊座", "射手座"]), None, "core_signs"),
+        ("moon_gemini_aquarius", "月亮在双子/水瓶",
+        lambda: sum(-1.5 for p in planet_info if p[0] == "Moon" and
+                    extract_sign_name(p[1]) in ["双子座", "水瓶座"]), None, "core_signs"),
+        ("mercury_gemini_aquarius", "水星在双子/水瓶",
+        lambda: sum(-1.0 for p in planet_info if p[0] == "Mercury" and
+                    extract_sign_name(p[1]) in ["双子座", "水瓶座"]), None, "core_signs"),
+        ("venus_gemini_aquarius", "金星在双子/水瓶",
+        lambda: sum(-0.5 for p in planet_info if p[0] == "Venus" and
+                    extract_sign_name(p[1]) in ["双子座", "水瓶座"]), None, "core_signs"),
+        # 2. 宫位活跃（最高3分）
+        ("mars_1st_5th_11th", "火星在1/5/11宫",
+        lambda: sum(
+            1.5 for p in planet_info if p[0] == "Mars" and p[2] in ["1宫", "5宫", "11宫"]), None, "house_activity"),
+        ("sun_11th", "太阳在11宫",
+        lambda: sum(1.0 for p in planet_info if p[0] == "Sun" and p[2] == "11宫"), None, "house_activity"),
+        ("moon_4th", "月亮在4宫",
+        lambda: sum(1.0 for p in planet_info if p[0] == "Moon" and p[2] == "4宫"), None, "house_activity"),
+        ("mars_12th", "火星在12宫",
+        lambda: sum(-1.0 for p in planet_info if p[0] == "Mars" and p[2] == "12宫"), None, "house_activity"),
+        ("moon_venus_12th", "月亮/金星在12宫",
+        lambda: sum(-0.5 for p in planet_info if p[0] in ["Moon", "Venus"] and p[2] == "12宫"), None, "house_activity"),
+        # 3. 相位影响（最高3分）
+        ("mars_sun_conj_trine", "火星与太阳合相/三分相",
+        lambda: sum(1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Mars" and info["point2"] == "Sun") or
+                        (info["point2"] == "Mars" and info["point1"] == "Sun")) and
+                    info["aspect_type"] in ["合相", "三分相"]), None, "aspect_influence"),
+        ("mars_sun_sextile", "火星与太阳六分相",
+        lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Mars" and info["point2"] == "Sun") or
+                        (info["point2"] == "Mars" and info["point1"] == "Sun")) and
+                    info["aspect_type"] == "六分相"), None, "aspect_influence"),
+        ("mars_jupiter_trine_sextile", "火星与木星三分相/六分相",
+        lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Mars" and info["point2"] == "Jupiter") or
+                        (info["point2"] == "Mars" and info["point1"] == "Jupiter")) and
+                    info["aspect_type"] in ["三分相", "六分相"]), None, "aspect_influence"),
+        ("venus_mars_trine_conj", "金星与火星三分相/合相",
+        lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Venus" and info["point2"] == "Mars") or
+                        (info["point2"] == "Venus" and info["point1"] == "Mars")) and
+                    info["aspect_type"] in ["三分相", "合相"]), None, "aspect_influence"),
+        ("venus_uranus_square_opposition", "金星与天王四分相/冲相",
+        lambda: sum(-1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Venus" and info["point2"] == "Uranus") or
+                        (info["point2"] == "Venus" and info["point1"] == "Uranus")) and
+                    info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("moon_uranus_conj_opposition_square", "月亮与天王合相/冲相/四分相",
+        lambda: sum(-1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Moon" and info["point2"] == "Uranus") or
+                        (info["point2"] == "Moon" and info["point1"] == "Uranus")) and
+                    info["aspect_type"] in ["合相", "冲相", "四分相"]), None, "aspect_influence"),
+        ("mercury_uranus_conj_opposition_square", "水星与天王合相/冲相/四分相",
+        lambda: sum(-1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Mercury" and info["point2"] == "Uranus") or
+                        (info["point2"] == "Mercury" and info["point1"] == "Uranus")) and
+                    info["aspect_type"] in ["合相", "冲相", "四分相"]), None, "aspect_influence"),
+        ("moon_neptune_square_opposition", "月亮与海王四分相/冲相",
+        lambda: sum(-1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Moon" and info["point2"] == "Neptune") or
+                        (info["point2"] == "Moon" and info["point1"] == "Neptune")) and
+                    info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        # 4. 典型强化（最高3分）
+        ("mars_aries_jupiter_trine", "火星在白羊且与木星三分相",
+        lambda: any(p[0] == "Mars" and extract_sign_name(p[1]) == "白羊座" for p in planet_info) and
+        any((info["point1"] == "Mars" and info["point2"] == "Jupiter" and info["aspect_type"] == "三分相") or
+        (info["point2"] == "Mars" and info["point1"] == "Jupiter" and info["aspect_type"] == "三分相")
+        for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.5, "typical_strengthening"),
+        ("mars_11th_sun_trine", "火星在11宫且与太阳三分相",
+        lambda: any(p[0] == "Mars" and p[2] == "11宫" for p in planet_info) and
+        any((info["point1"] == "Mars" and info["point2"] == "Sun" and info["aspect_type"] == "三分相") or
+            (info["point2"] == "Mars" and info["point1"] == "Sun" and info["aspect_type"] == "三分相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.5, "typical_strengthening"),
+        ("sun_sagittarius_mars_5th", "太阳在射手+火星在5宫",
+        lambda: any(p[0] == "Sun" and extract_sign_name(p[1]) == "射手座" for p in planet_info) and
+        any(p[0] == "Mars" and p[2] == "5宫" for p in planet_info), 1.5, "typical_strengthening"),
+        ("moon_cancer_4th", "月亮在巨蟹且在4宫",
+        lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "巨蟹座" and p[2] == "4宫" for p in planet_info),
+        1.0, "typical_strengthening"),
+        ("venus_aries_mars_trine", "金星在白羊且与火星三分相",
+        lambda: any(p[0] == "Venus" and extract_sign_name(p[1]) == "白羊座" for p in planet_info) and
+        any((info["point1"] == "Venus" and info["point2"] == "Mars" and info["aspect_type"] == "三分相") or
+            (info["point2"] == "Venus" and info["point1"] == "Mars" and info["aspect_type"] == "三分相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "typical_strengthening"),
+        ("moon_leo_mars_1st", "月亮在狮子+火星在1宫",
+        lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "狮子座" for p in planet_info) and
+        any(p[0] == "Mars" and p[2] == "1宫" for p in planet_info), 1.0, "typical_strengthening"),
+        ("moon_aquarius_uranus_square_opposition", "月亮在水瓶且与天王冲相/四分相",
+        lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "水瓶座" for p in planet_info) and
+        any((info["point1"] == "Moon" and info["point2"] == "Uranus" and info["aspect_type"] in ["冲相", "四分相"]) or
+            (info["point2"] == "Moon" and info["point1"] == "Uranus" and info["aspect_type"] in ["冲相", "四分相"])
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.5, "typical_strengthening"),
+        ("venus_gemini_mercury_uranus_conj", "金星在双子+水星与天王合相",
+        lambda: any(p[0] == "Venus" and extract_sign_name(p[1]) == "双子座" for p in planet_info) and
+        any((info["point1"] == "Mercury" and info["point2"] == "Uranus" and info["aspect_type"] == "合相") or
+            (info["point2"] == "Mercury" and info["point1"] == "Uranus" and info["aspect_type"] == "合相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0, "typical_strengthening"),
+        ("moon_gemini_neptune_opposition", "月亮在双子且与海王冲相",
+        lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "双子座" for p in planet_info) and
+        any((info["point1"] == "Moon" and info["point2"] == "Neptune" and info["aspect_type"] == "冲相") or
+            (info["point2"] == "Moon" and info["point1"] == "Neptune" and info["aspect_type"] == "冲相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0, "typical_strengthening"),
+        ("mars_moon_12th", "火星在12宫+月亮在12宫",
+        lambda: any(p[0] == "Mars" and p[2] == "12宫" for p in planet_info) and
+        any(p[0] == "Moon" and p[2] == "12宫" for p in planet_info), -0.5, "typical_strengthening"),
+        ("mercury_capricorn_2nd", "水星在摩羯且在2宫",
+        lambda: any(p[0] == "Mercury" and extract_sign_name(p[1]) == "摩羯座" and p[2] == "2宫" for p in planet_info),
+        -0.5, "typical_strengthening"),
+        # 5. 补充规则（最高2分）
+        ("vertex_1st_mars_conj", "宿命点在1宫且与火星合相",
+        lambda: any(p[0] == "Vertex" and p[2] == "1宫" for p in asteroid_info) and
+        any(((info["point1"] == "Vertex" and info["point2"] == "Mars") or
+             (info["point2"] == "Vertex" and info["point1"] == "Mars")) and
+            info["aspect_type"] == "合相"
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("vertex_11th_jupiter_conj_trine", "宿命点在11宫且与木星合相/三分相",
+        lambda: any(p[0] == "Vertex" and p[2] == "11宫" for p in asteroid_info) and
+        any(((info["point1"] == "Vertex" and info["point2"] == "Jupiter") or
+             (info["point2"] == "Vertex" and info["point1"] == "Jupiter")) and
+            info["aspect_type"] in ["合相", "三分相"]
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("chiron_11th_venus_trine", "凯龙星在11宫且与金星三分相",
+        lambda: any(p[0] == "Chiron" and p[2] == "11宫" for p in asteroid_info) and
+        any(((info["point1"] == "Chiron" and info["point2"] == "Venus") or
+             (info["point2"] == "Chiron" and info["point1"] == "Venus")) and
+            info["aspect_type"] == "三分相"
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("lilith_7th_neptune_square_opposition", "莉莉丝在7宫且与海王星四分相/冲相",
+        lambda: any(p[0] == "Lilith" and p[2] == "7宫" for p in asteroid_info) and
+        any(((info["point1"] == "Lilith" and info["point2"] == "Neptune") or
+             (info["point2"] == "Lilith" and info["point1"] == "Neptune")) and
+            info["aspect_type"] in ["四分相", "冲相"]
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0, "supplemental"),
+        ("fortune_8th_uranus_neptune_square_opposition", "福点在8宫且与天王/海王冲相/四分相",
+        lambda: any(p[0] == "Fortune" and p[2] == "8宫" for p in asteroid_info) and
+        any(((info["point1"] == "Fortune" and info["point2"] in ["Uranus", "Neptune"]) or
+             (info["point2"] == "Fortune" and info["point1"] in ["Uranus", "Neptune"])) and
+            info["aspect_type"] in ["冲相", "四分相"]
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0, "supplemental"),
+    ]
+
+    for name, description, condition, delta, group in rules:
+        if condition():
+            applied_delta = delta if delta is not None else condition()
+            if group_scores[group] + applied_delta > max_scores[group]:
+                applied_delta = max_scores[group] - group_scores[group]
+            if group_scores[group] + applied_delta < -max_scores[group]:
+                applied_delta = -(max_scores[group] + group_scores[group])
+            score = max(0, score + applied_delta)
+            group_scores[group] += applied_delta
+            print(f"规则触发: {description} ({name})，得分变化: {applied_delta:+.2f}，当前总分: {score:.2f}，{group} 组得分: {group_scores[group]:+.2f}")
+
+    label = "忠义"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
     return score
 
 def score_one(planet_info, asteroid_info, house_table, body_aspects):
-    score = 8.0
-    rules = []
-    for name, condition, delta in rules:
-        if condition():
-            score = max(0, min(10, score + delta))
-            print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
-    return score
-
-def score_two(planet_info, asteroid_info, house_table, body_aspects):
-    score = 13.0
-    rules = []
-    for name, condition, delta in rules:
-        if condition():
-            score = max(0, min(10, score + delta))
-            print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
-    return score
-
-def score_three(planet_info, asteroid_info, house_table, body_aspects):
     score = 3.0
     rules = []
     for name, condition, delta in rules:
@@ -2652,17 +3205,928 @@ def score_three(planet_info, asteroid_info, house_table, body_aspects):
             print(f"Rule {name} applied: {delta:+.2f}, score={score:.2f}")
     return score
 
+def get_sign_element(sign):
+    """返回星座的元素（火、土、风、水）"""
+    elements = { "白羊座": "火", "狮子座": "火", "射手座": "火",
+                 "金牛座": "土", "处女座": "土", "摩羯座": "土",
+                 "双子座": "风", "天秤座": "风", "水瓶座": "风",
+                 "巨蟹座": "水", "天蝎座": "水", "双鱼座": "水"
+    }
+    return elements.get(sign, "")
 
+def check_grand_trine(planet_info, body_aspects, required_bodies=None, element=None):
+    """检查是否形成大三角（三个星体在同一元素中，每对形成三分相）"""
+    # 获取星体和星座 #
+    allowed_bodies = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto","Asc", "Mc"]
+    bodies = [(p[0], extract_sign_name(p[1])) for p in planet_info if p[0] in allowed_bodies]
+    if required_bodies: bodies = [b for b in bodies if b[0] in required_bodies or not required_bodies]
+    if element: bodies = [b for b in bodies if get_sign_element(b[1]) == element]
+    # 检查三分相
+    trines = [(info["point1"], info["point2"])
+              for a in body_aspects
+              for info in [extract_aspect_info(a["aspect"])]
+              if info["aspect_type"] == "三分相"]
 
+    for combo in combinations([b[0] for b in bodies], 3):
+        b1, b2, b3 = combo
+        signs = [b[1] for b in bodies if b[0] in combo]
+        if len(set(get_sign_element(s) for s in signs if s)) != 1:
+            continue
+        if ((b1, b2) in trines or (b2, b1) in trines) and \
+                ((b2, b3) in trines or (b3, b2) in trines) and \
+                ((b1, b3) in trines or (b3, b1) in trines):
+            if required_bodies:
+                if all(r in combo for r in required_bodies):
+                    return True
+            else:
+                return True
+    return False
 
+def check_minor_trine(planet_info, body_aspects, required_bodies):
+    """检查是否形成小三角（一个三分相，两个六分相，包含指定星体）"""
+    allowed_bodies = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto","Asc", "Mc"]
+    # 获取星体 #
+    bodies = [(p[0], extract_sign_name(p[1])) for p in planet_info if p[0] in allowed_bodies]
+    bodies = [b for b in bodies if b[0] in required_bodies]
 
+    # 检查三分相和六分相
+    trines = [(info["point1"], info["point2"])
+              for a in body_aspects
+              for info in [extract_aspect_info(a["aspect"])]
+              if info["aspect_type"] == "三分相"]
+    sextiles = [(info["point1"], info["point2"])
+                for a in body_aspects
+                for info in [extract_aspect_info(a["aspect"])]
+                if info["aspect_type"] == "六分相"]
 
+    # 查找三个星体的组合
+    for combo in combinations([b[0] for b in bodies], 3):
+        b1, b2, b3 = combo
+        # 检查是否有一个三分相和两个六分相
+        if (((b1, b2) in trines or (b2, b1) in trines) and
+            ((b2, b3) in sextiles or (b3, b2) in sextiles) and
+            ((b1, b3) in sextiles or (b3, b1) in sextiles)) or \
+            (((b2, b3) in trines or (b3, b2) in trines) and
+             ((b1, b2) in sextiles or (b2, b1) in sextiles) and
+             ((b1, b3) in sextiles or (b3, b1) in sextiles)) or \
+            (((b1, b3) in trines or (b3, b1) in trines) and
+             ((b1, b2) in sextiles or (b2, b1) in sextiles) and
+             ((b2, b3) in sextiles or (b3, b2) in sextiles)):
+             return True
+    return False
 
+def score_rich(planet_info, asteroid_info, house_table, body_aspects):
+    """计算富贵得分，基于星盘数据"""
+    score = 0.0  # 基础分，设置为0.0（单维富贵得分）
+    max_scores = {
+        "core_signs": 4.0,      # 核心星座
+        "house_influence": 4.0,  # 宫位活跃
+        "aspect_influence": 4.0,  # 相位影响
+        "pattern_structure": 5.0,  # 格局结构
+        "typical_strengthening": 3.0,  # 典型强化
+        "supplemental": 3.0     # 补充规则 #
+    }
+    group_scores = {group: 0.0 for group in max_scores}
 
+    rules = [
+        # 1. 核心星座（最高4分）
+        ("venus_taurus_libra_pisces", "金星在金牛/天秤/双鱼",
+         lambda: sum(1.5 for p in planet_info if p[0] == "Venus" and
+                     extract_sign_name(p[1]) in ["金牛座", "天秤座", "双鱼座"]), None, "core_signs"),
+        ("jupiter_taurus_cancer_sagittarius_pisces", "木星在金牛/巨蟹/射手/双鱼",
+         lambda: sum(1.5 for p in planet_info if p[0] == "Jupiter" and
+                     extract_sign_name(p[1]) in ["金牛座", "巨蟹座", "射手座", "双鱼座"]), None, "core_signs"),
+        ("sun_leo_sagittarius_aries", "太阳在狮子/射手/白羊",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Sun" and
+                     extract_sign_name(p[1]) in ["狮子座", "射手座", "白羊座"]), None, "core_signs"),
+        ("moon_taurus_cancer", "月亮在金牛/巨蟹",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Moon" and
+                     extract_sign_name(p[1]) in ["金牛座", "巨蟹座"]), None, "core_signs"),
+        ("venus_virgo", "金星在处女",
+         lambda: sum(-1.0 for p in planet_info if p[0] == "Venus" and
+                     extract_sign_name(p[1]) == ["处女座"]), None, "core_signs"),
+        ("jupiter_capricorn", "木星在摩羯",
+         lambda: sum(-1.0 for p in planet_info if p[0] == "Jupiter" and
+                     extract_sign_name(p[1]) == ["摩羯座"]), None, "core_signs"),
+        ("moon_sagittarius_aquarius", "月亮在射手/水瓶",
+        lambda: sum(-0.5 for p in planet_info if p[0] == "Moon" and
+                    extract_sign_name(p[1]) in ["射手座", "水瓶座"]), None, "core_signs"),
+        # 2. 宫位活跃（最高3分）
+        ("jupiter_2nd_5th_8th_10th", "木星在2/5/8/10宫",
+        lambda: sum(1.5 for p in planet_info if
+                    p[0] == "Jupiter" and p[2] in ["2宫", "5宫", "8宫", "10宫"]), None, "house_influence"),
+        ("jupiter_11th", "木星在11宫",
+        lambda: sum(0.5 for p in planet_info if p[0] == "Jupiter" and p[2] == "11宫"), None, "house_influence"),
+        ("venus_2nd_5th_10th", "金星在2/5/10宫",
+        lambda: sum(
+            1.5 for p in planet_info if p[0] == "Venus" and p[2] in ["2宫", "5宫", "10宫"]), None, "house_influence"),
+        ("venus_8th_11th", "金星在8/11宫",
+        lambda: sum(1.0 for p in planet_info if p[0] == "Venus" and p[2] in ["8宫", "11宫"]), None, "house_influence"),
+        ("sun_1st_2nd_5th_10th_11th", "太阳在1/2/5/10/11宫",
+        lambda: sum(1.0 for p in planet_info if
+                    p[0] == "Sun" and p[2] in ["1宫", "2宫", "5宫", "10宫", "11宫"]), None, "house_influence"),
+        ("moon_2nd_4th_5th_8th", "月亮在2/4/5/8宫",
+        lambda: sum(
+            1.0 for p in planet_info if p[0] == "Moon" and p[2] in ["2宫", "4宫", "5宫", "8宫"]), None, "house_influence"),
+        ("pluto_2nd_8th_10th", "冥王在2/8/10宫",
+        lambda: sum(
+            1.0 for p in planet_info if p[0] == "Pluto" and p[2] in ["2宫", "8宫", "10宫"]), None, "house_influence"),
+        ("saturn_2nd_6th_10th", "土星在2/6/10宫",
+        lambda: sum(
+            0.5 for p in planet_info if p[0] == "Saturn" and p[2] in ["2宫", "6宫", "10宫"]), None, "house_influence"),
+        ("venus_jupiter_12th", "金星/木星在12宫",
+        lambda: sum(-1.0 for p in planet_info if p[0] in ["Venus", "Jupiter"] and p[2] == "12宫"), None, "house_influence"),
+        ("moon_6th_12th", "月亮在6/12宫",
+        lambda: sum(-1.0 for p in planet_info if p[0] == "Moon" and p[2] in ["6宫", "12宫"]), None, "house_influence"),
+        # 3. 相位影响（最高3分）
+        ("venus_jupiter_conj_trine_sextile", "金星与木星合相/三分相/六分相",
+         lambda: sum(1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Venus" and info["point2"] == "Jupiter") or
+                         (info["point2"] == "Venus" and info["point1"] == "Jupiter")) and
+                        info["aspect_type"] in ["合相", "三分相", "六分相"]), None, "aspect_influence"),
+        ("venus_sun_pluto_trine_sextile", "金星/太阳与冥王三分相/六分相",
+         lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] in ["Venus", "Sun"] and info["point2"] == "Pluto") or
+                         (info["point2"] in ["Venus", "Sun"] and info["point1"] == "Pluto")) and
+                        info["aspect_type"] in ["三分相", "六分相"]), None, "aspect_influence"),
+        ("jupiter_uranus_conj_trine_sextile", "木星与天王合相/三分相/六分相",
+         lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Jupiter" and info["point2"] == "Uranus") or
+                         (info["point2"] == "Jupiter" and info["point1"] == "Uranus")) and
+                        info["aspect_type"] in ["合相", "三分相", "六分相"]), None, "aspect_influence"),
+        ("jupiter_pluto_conj_trine_sextile", "木星与冥王合相/三分相/六分相",
+         lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Jupiter" and info["point2"] == "Pluto") or
+                         (info["point2"] == "Jupiter" and info["point1"] == "Pluto")) and
+                        info["aspect_type"] in ["合相", "三分相", "六分相"]), None, "aspect_influence"),
+        ("sun_jupiter_conj_trine_sextile", "太阳与木星合相/三分相/六分相",
+         lambda: sum(1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Sun" and info["point2"] == "Jupiter") or
+                         (info["point2"] == "Sun" and info["point1"] == "Jupiter")) and
+                        info["aspect_type"] in ["合相", "三分相", "六分相"]), None, "aspect_influence"),
+        ("venus_jupiter_sun_saturn_conj_trine_sextile", "金星/木星/太阳与土星合相/三分相/六分相",
+         lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] in ["Venus", "Jupiter", "Sun"] and info["point2"] == "Saturn") or
+                         (info["point2"] in ["Venus", "Jupiter", "Sun"] and info["point1"] == "Saturn")) and
+                        info["aspect_type"] in ["合相", "三分相", "六分相"]), None, "aspect_influence"),
+        ("sun_jupiter_venus_mc_conj_trine_sextile", "太阳/木星/金星与中天合相/三分相/六分相",
+         lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] in ["Sun", "Jupiter", "Venus"] and info["point2"] == "Mc") or
+                         (info["point2"] in ["Sun", "Jupiter", "Venus"] and info["point1"] == "Mc")) and
+                        info["aspect_type"] in ["合相", "三分相", "六分相"]), None, "aspect_influence"),
+        ("moon_venus_jupiter_conj_trine", "月亮与金星/木星合相/三分相",
+         lambda: sum(0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Moon" and info["point2"] in ["Venus", "Jupiter"]) or
+                         (info["point2"] == "Moon" and info["point1"] in ["Venus", "Jupiter"])) and
+                        info["aspect_type"] in ["合相", "三分相"]), None, "aspect_influence"),
+        ("moon_saturn_square_opposition", "月亮与土星四分相/冲相",
+         lambda: sum(-1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Moon" and info["point2"] == "Saturn") or
+                         (info["point2"] == "Moon" and info["point1"] == "Saturn")) and
+                        info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("venus_neptune_square_opposition", "金星与海王冲相/四分相",
+         lambda: sum(-1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Venus" and info["point2"] == "Neptune") or
+                         (info["point2"] == "Venus" and info["point1"] == "Neptune")) and
+                        info["aspect_type"] in ["冲相", "四分相"]), None, "aspect_influence"),
+        # 4. 格局结构（最高5分）
+        ("earth_grand_trine", "土象大三角成立",
+        lambda: check_grand_trine(planet_info, body_aspects, element="土"), 1.5, "pattern_structure"),
+        ("fire_grand_trine", "火象大三角成立",
+        lambda: check_grand_trine(planet_info, body_aspects, element="火"), 2.0, "pattern_structure"),
+        ("grand_trine_venus_jupiter", "大三角（包含金星和木星）成立",
+        lambda: check_grand_trine(planet_info, body_aspects, required_bodies=["Venus", "Jupiter"]), 2.0, "pattern_structure"),
+        ("minor_trine_venus_jupiter_sun_uranus_pluto_mc",
+        "小三角（包含金星/木星/太阳/天王/冥王/中天中的3个）成立",
+        lambda: check_minor_trine(planet_info, body_aspects,
+                                  required_bodies=["Venus", "Jupiter", "Sun", "Uranus", "Pluto", "Mc"]),
+        1.5, "pattern_structure"),
+        # 5. 典型强化（最高3分）
+        ("venus_sagittarius_cancer_jupiter_libra_taurus", "金星在射手/巨蟹+木星在天秤/金牛",
+        lambda: any(p[0] == "Venus" and extract_sign_name(p[1]) in ["射手座", "巨蟹座"] for p in planet_info) and
+        any(p[0] == "Jupiter" and extract_sign_name(p[1]) in ["天秤座", "金牛座"] for p in planet_info),
+        1.5, "typical_strengthening"),
+        ("venus_2nd_8th_jupiter_2nd_8th", "金星在2/8宫+木星在2/8宫",
+        lambda: any(p[0] == "Venus" and p[2] in ["2宫", "8宫"] for p in planet_info) and
+        any(p[0] == "Jupiter" and p[2] in ["2宫", "8宫"] for p in planet_info),
+        1.0, "typical_strengthening"),
+        ("jupiter_mc_conj_sun_mc_conj", "木星与中天合相+太阳与中天合相",
+        lambda: any((info["point1"] == "Jupiter" and info["point2"] == "Mc" and info["aspect_type"] == "合相") or
+                    (info["point2"] == "Jupiter" and info["point1"] == "Mc" and info["aspect_type"] == "合相")
+                    for a in body_aspects for info in [extract_aspect_info(a["aspect"])]) and
+        any((info["point1"] == "Sun" and info["point2"] == "Mc" and info["aspect_type"] == "合相") or
+            (info["point2"] == "Sun" and info["point1"] == "Mc" and info["aspect_type"] == "合相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        1.5, "typical_strengthening"),
+        ("sun_mc_conj_pluto_mc_conj", "太阳与中天合相+冥王与中天合相",
+        lambda: any((info["point1"] == "Sun" and info["point2"] == "Mc" and info["aspect_type"] == "合相") or
+                    (info["point2"] == "Sun" and info["point1"] == "Mc" and info["aspect_type"] == "合相")
+                    for a in body_aspects for info in [extract_aspect_info(a["aspect"])]) and
+        any((info["point1"] == "Pluto" and info["point2"] == "Mc" and info["aspect_type"] == "合相") or
+            (info["point2"] == "Pluto" and info["point1"] == "Mc" and info["aspect_type"] == "合相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        1.0, "typical_strengthening"),
+        ("jupiter_2nd_8th_uranus_trine_sextile", "木星在2宫/8宫且与天王三分/六合",
+        lambda: any(p[0] == "Jupiter" and p[2] in ["2宫", "8宫"] for p in planet_info) and
+        any((info["point1"] == "Jupiter" and info["point2"] == "Uranus" and info["aspect_type"] in ["三分相", "六分相"]) or
+            (info["point2"] == "Jupiter" and info["point1"] == "Uranus" and info["aspect_type"] in ["三分相", "六分相"])
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        1.0, "typical_strengthening"),
+        ("venus_taurus_jupiter_trine", "金星在金牛且与木星三分相",
+        lambda: any(p[0] == "Venus" and extract_sign_name(p[1]) == "金牛座" for p in planet_info) and
+        any((info["point1"] == "Venus" and info["point2"] == "Jupiter" and info["aspect_type"] == "三分相") or
+            (info["point2"] == "Venus" and info["point1"] == "Jupiter" and info["aspect_type"] == "三分相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        1.0, "typical_strengthening"),
+        ("jupiter_sagittarius_10th", "木星在射手且在10宫",
+        lambda: any(p[0] == "Jupiter" and extract_sign_name(p[1]) == "射手座" and p[2] == "10宫" for p in planet_info),
+        1.0, "typical_strengthening"),
+        ("jupiter_pisces_11th", "木星在双鱼且在11宫",
+         lambda: any(p[0] == "Jupiter" and extract_sign_name(p[1]) == "双鱼座" and p[2] == "11宫" for p in planet_info),
+         1.0, "typical_strengthening"),
+        ("sun_leo_jupiter_trine", "太阳在狮子且与木星三分相",
+         lambda: any(p[0] == "Sun" and extract_sign_name(p[1]) == "狮子座" for p in planet_info) and
+             any((info["point1"] == "Sun" and info["point2"] == "Jupiter" and info["aspect_type"] == "三分相") or
+                 (info["point2"] == "Sun" and info["point1"] == "Jupiter" and info["aspect_type"] == "三分相")
+                 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+         1.0, "typical_strengthening"),
+        ("moon_taurus_2nd", "月亮在金牛且在2宫",
+         lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "金牛座" and p[2] == "2宫" for p in planet_info),
+         1.0, "typical_strengthening"),
+        ("venus_libra_mc_conj", "金星在天秤且与中天合相",
+         lambda: any(p[0] == "Venus" and extract_sign_name(p[1]) == "天秤座" for p in planet_info) and
+             any((info["point1"] == "Venus" and info["point2"] == "Mc" and info["aspect_type"] == "合相") or
+                 (info["point2"] == "Venus" and info["point1"] == "Mc" and info["aspect_type"] == "合相")
+                 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+         1.0, "typical_strengthening"),
+        ("jupiter_cancer_venus_trine", "木星在巨蟹且与金星三分相",
+         lambda: any(p[0] == "Jupiter" and extract_sign_name(p[1]) == "巨蟹座" for p in planet_info) and
+             any((info["point1"] == "Jupiter" and info["point2"] == "Venus" and info["aspect_type"] == "三分相") or
+                 (info["point2"] == "Jupiter" and info["point1"] == "Venus" and info["aspect_type"] == "三分相")
+                 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+         1.0, "typical_strengthening"),
+        ("saturn_capricorn_aquarius_10th", "土星在摩羯/水瓶且在10宫",
+         lambda: any(p[0] == "Saturn" and extract_sign_name(p[1]) in ["摩羯座", "水瓶座"] and p[2] == "10宫" for p in planet_info),
+         1.0, "typical_strengthening"),
+        # 6. 补充规则（最高2分）
+        ("venus_north_node_conj", "金星与北交点合相",
+         lambda: sum(0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Venus" and info["point2"] == "North_node") or
+                         (info["point2"] == "Venus" and info["point1"] == "North_node")) and
+                        info["aspect_type"] == "合相"), None, "supplemental"),
+        ("pluto_8th_vertex_conj", "冥王在8宫且与宿命点合相",
+         lambda: any(p[0] == "Pluto" and p[2] == "8宫" for p in planet_info) and
+             any(((info["point1"] == "Pluto" and info["point2"] == "Vertex") or
+                  (info["point2"] == "Pluto" and info["point1"] == "Vertex")) and
+                 info["aspect_type"] == "合相"
+                 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("jupiter_2nd_vertex_conj", "木星在2宫且与宿命点合相",
+         lambda: any(p[0] == "Jupiter" and p[2] == "2宫" for p in planet_info) and
+             any(((info["point1"] == "Jupiter" and info["point2"] == "Vertex") or
+                  (info["point2"] == "Jupiter" and info["point1"] == "Vertex")) and
+                 info["aspect_type"] == "合相"
+                 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("fortune_2nd_10th", "福点在2/10宫",
+         lambda: sum(0.5 for p in asteroid_info if p[0] == "Fortune" and p[2] in ["2宫", "10宫"]), None, "supplemental"),
+        ("jupiter_venus_fortune_conj_trine", "木星/金星与福点合相/三分相",
+         lambda: sum(0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] in ["Jupiter", "Venus"] and info["point2"] == "Fortune") or
+                         (info["point2"] in ["Jupiter", "Venus"] and info["point1"] == "Fortune")) and
+                        info["aspect_type"] in ["合相", "三分相"]), None, "supplemental"),
+    ]
 
+    for name, description, condition, delta, group in rules:
+        if condition():
+            applied_delta = delta if delta is not None else condition()
+            if group_scores[group] + applied_delta > max_scores[group]:
+                applied_delta = max_scores[group] - group_scores[group]
+            if group_scores[group] + applied_delta < -max_scores[group]:
+                applied_delta = -(max_scores[group] + group_scores[group])
+            score = max(0, score + applied_delta)
+            group_scores[group] += applied_delta
+            print(f"规则触发: {description} ({name})，得分变化: {applied_delta:+.2f}，当前总分: {score:.2f}，{group} 组得分: {group_scores[group]:+.2f}")
 
+    label = "富贵"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
+    return score
 
+def score_lucky(planet_info, asteroid_info, house_table, body_aspects):
+    score = 2
+    max_scores = {
+        "core_signs": 4.0,
+        "house_influence": 3.0,
+        "aspect_influence": 4.0,
+        "pattern_structure": 4.0,
+        "typical_strengthening": 3.0,
+        "supplemental": 2.0
+    }
+    group_scores = {group: 0.0 for group in max_scores}
 
+    rules = [
+        # 1. 核心星座（最高4分）
+        ("jupiter_taurus_cancer_sagittarius_pisces", "木星在金牛/巨蟹/射手/双鱼",
+         lambda: sum(1.5 for p in planet_info if p[0] == "Jupiter" and
+                     extract_sign_name(p[1]) in ["金牛座", "巨蟹座", "射手座", "双鱼座"]), None, "core_signs"),
+        ("venus_taurus_libra_pisces", "金星在金牛/天秤/双鱼",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Venus" and
+                     extract_sign_name(p[1]) in ["金牛座", "天秤座", "双鱼座"]), None, "core_signs"),
+        ("moon_taurus_cancer_pisces", "月亮在金牛/巨蟹/双鱼",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Moon" and
+                     extract_sign_name(p[1]) in ["金牛座", "巨蟹座", "双鱼座"]), None, "core_signs"),
+        ("moon_virgo", "月亮在处女",
+         lambda: sum(1.5 for p in planet_info if p[0] == "Moon" and
+                     extract_sign_name(p[1]) == ["处女座"]), None, "core_signs"),
+        ("sun_asc_sagittarius_taurus_cancer_libra_pisces", "太阳/上升在射手/金牛/巨蟹/天秤/双鱼",
+         lambda: sum(0.5 for p in planet_info if p[0] in ["Sun", "Asc"] and
+                     extract_sign_name(p[1]) in ["射手座", "金牛座", "巨蟹座", "天秤座", "双鱼座"]), None, "core_signs"),
+        ("sun_asc_mars_scorpio_capricorn", "太阳/上升/火星在天蝎/摩羯",
+         lambda: sum(-1.0 for p in planet_info if p[0] in ["Sun", "Asc", "Mars"] and
+                     extract_sign_name(p[1]) in ["天蝎座", "摩羯座"]), None, "core_signs"),
+        ("saturn_capricorn_aquarius", "土星在摩羯/水瓶",
+         lambda: sum(0.5 for p in planet_info if p[0] == "Saturn" and
+                     extract_sign_name(p[1]) in ["摩羯座", "水瓶座"]), None, "core_signs"),
+        ("jupiter_capricorn_aquarius", "木星在摩羯/水瓶",
+         lambda: sum(-0.5 for p in planet_info if p[0] == "Jupiter" and
+                     extract_sign_name(p[1]) in ["摩羯座", "水瓶座"]), None, "core_signs"),
+        ("moon_scorpio_capricorn", "月亮在天蝎/摩羯",
+         lambda: sum(-1.5 for p in planet_info if p[0] == "Moon" and
+                     extract_sign_name(p[1]) in ["天蝎座", "摩羯座"]), None, "core_signs"),
+        # 2. 宫位活跃（最高3分）
+        ("jupiter_2nd_4th_5th_9th_11th", "木星在2/4/5/9/11宫",
+         lambda: sum(1.5 for p in planet_info if p[0] == "Jupiter" and p[2] in ["2宫", "4宫", "5宫", "9宫", "11宫"]), None, "house_influence"),
+        ("venus_2nd_5th_9th_11th", "金星在2/5/9/11宫",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Venus" and p[2] in ["2宫", "5宫", "9宫", "11宫"]), None, "house_influence"),
+        ("moon_4th_5th_11th", "月亮在4/5/11宫",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Moon" and p[2] in ["4宫", "5宫", "11宫"]), None, "house_influence"),
+        ("sun_9th_11th", "太阳在9/11宫",
+         lambda: sum(0.5 for p in planet_info if p[0] == "Sun" and p[2] in ["9宫", "11宫"]), None, "house_influence"),
+        ("saturn_2nd", "土星在2宫",
+         lambda: sum(0.5 for p in planet_info if p[0] == "Saturn" and p[2] == ["2宫"]), None, "house_influence"),
+        ("jupiter_6th_12th", "木星在6/12宫",
+         lambda: sum(-1.5 for p in planet_info if p[0] == "Jupiter" and p[2] in ["6宫", "12宫"]), None, "house_influence"),
+        ("sun_asc_moon_6th_8th_12th", "太阳/上升/月亮在6/8/12",
+         lambda: sum(-1.0 for p in planet_info if p[0] in ["Sun", "Asc", "Moon"] and p[2] in ["6宫", "8宫", "12宫"]), None, "house_influence"),
+        ("saturn_6th_12th", "土星在6/12宫",
+         lambda: sum(-1.0 for p in planet_info if p[0] == "Saturn" and p[2] in ["6宫", "12宫"]), None, "house_influence"),
+        ("venus_8th_12th", "金星在8/12宫",
+         lambda: sum(-1.0 for p in planet_info if p[0] == "Venus" and p[2] in ["8宫", "12宫"]), None, "house_influence"),
+        # 3. 相位影响（最高3分）
+        ("jupiter_sun_conj_trine_sextile", "木星与太阳合相/三分/六合",
+        lambda: sum(1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Jupiter" and info["point2"] == "Sun") or
+                        (info["point2"] == "Jupiter" and info["point1"] == "Sun")) and
+                    info["aspect_type"] in ["合相", "三分相", "六分相"]), None, "aspect_influence"),
+        ("jupiter_venus_conj_trine_sextile", "木星与金星合相/三分/六合",
+        lambda: sum(1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Jupiter" and info["point2"] == "Venus") or
+                        (info["point2"] == "Jupiter" and info["point1"] == "Venus")) and
+                    info["aspect_type"] in ["合相", "三分相", "六分相"]), None, "aspect_influence"),
+        ("jupiter_moon_conj_trine_sextile", "木星与月亮合相/三分/六合",
+        lambda: sum(1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Jupiter" and info["point2"] == "Moon") or
+                        (info["point2"] == "Jupiter" and info["point1"] == "Moon")) and
+                    info["aspect_type"] in ["合相", "三分相", "六分相"]), None, "aspect_influence"),
+        ("jupiter_mc_conj_trine", "木星与中天合相/三分",
+        lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Jupiter" and info["point2"] == "Mc") or
+                        (info["point2"] == "Jupiter" and info["point1"] == "Mc")) and
+                    info["aspect_type"] in ["合相", "三分相"]), None, "aspect_influence"),
+        ("jupiter_asc_conj_trine", "木星与上升合相/三分",
+        lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Jupiter" and info["point2"] == "Asc") or
+                        (info["point2"] == "Jupiter" and info["point1"] == "Asc")) and
+                    info["aspect_type"] in ["合相", "三分相"]), None, "aspect_influence"),
+        ("moon_sun_venus_trine_sextile", "月亮/太阳与金星三分/六合",
+        lambda: sum(0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] in ["Moon", "Sun"] and info["point2"] == "Venus") or
+                        (info["point2"] in ["Moon", "Sun"] and info["point1"] == "Venus")) and
+                    info["aspect_type"] in ["三分相", "六分相"]), None, "aspect_influence"),
+        ("moon_jupiter_trine_sextile", "月亮与木星三分/六合",
+        lambda: sum(0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == "Moon" and info["point2"] == "Jupiter") or
+                        (info["point2"] == "Moon" and info["point1"] == "Jupiter")) and
+                    info["aspect_type"] in ["三分相", "六分相"]), None, "aspect_influence"),
+        ("sun_moon_venus_jupiter_saturn_trine_sextile", "太阳/月亮/金星/木星与土星三分相/六分相",
+        lambda: sum(0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] in ["Sun", "Moon", "Venus", "Jupiter"] and info["point2"] == "Saturn") or
+                        (info["point2"] in ["Sun", "Moon", "Venus", "Jupiter"] and info["point1"] == "Saturn")) and
+                    info["aspect_type"] in ["三分相", "六分相"]), None, "aspect_influence"),
+        ("jupiter_uranus_trine_sextile", "木星与天王三分相/六分相",
+         lambda: sum(0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Jupiter" and info["point2"] == "Uranus") or
+                         (info["point2"] == "Jupiter" and info["point1"] == "Uranus")) and
+                     info["aspect_type"] in ["三分相", "六分相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "火星/土星与天王四分相/冲相",
+         lambda: sum(-1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == ["Mars", "Saturn"] and info["point2"] == "Uranus") or
+                         (info["point2"] == ["Mars", "Saturn"] and info["point1"] == "Uranus")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "木星与天王四分相/冲相",
+         lambda: sum(-1 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == ["Jupiter"] and info["point2"] == "Uranus") or
+                         (info["point2"] == ["Jupiter"] and info["point1"] == "Uranus")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "金星与天王四分相/冲相",
+         lambda: sum(-0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == ["Venus"] and info["point2"] == "Uranus") or
+                         (info["point2"] == ["Venus"] and info["point1"] == "Uranus")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("jupiter_venus_neptune_square_opposition", "木星/金星/火星与海王四分相/冲相",
+        lambda: sum(-1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] in ["Jupiter", "Venus", "Mars"] and info["point2"] == "Neptune") or
+                        (info["point2"] in ["Jupiter", "Venus", "Mars"] and info["point1"] == "Neptune")) and
+                    info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("jupiter_venus_neptune_square_opposition", "水星与海王四分相/冲相",
+         lambda: sum(-0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] in ["Mercury"] and info["point2"] == "Neptune") or
+                         (info["point2"] in ["Mercury"] and info["point1"] == "Neptune")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("jupiter_venus_neptune_square_opposition", "土星与海王四分相/冲相",
+         lambda: sum(-1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] in ["Saturn"] and info["point2"] == "Neptune") or
+                         (info["point2"] in ["Saturn"] and info["point1"] == "Neptune")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("moon_sun_saturn_square_opposition", "金星/木星与土星四分相/冲相",
+        lambda: sum(-1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] in [ "Jupiter", "Venus"] and info["point2"] == "Saturn") or
+                        (info["point2"] in [ "Jupiter", "Venus"] and info["point1"] == "Saturn")) and
+                    info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("moon_sun_saturn_square_opposition", "月亮/太阳与土星四分相/冲相",
+         lambda: sum(-0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] in ["Moon", "Sun"] and info["point2"] == "Saturn") or
+                         (info["point2"] in ["Moon", "Sun"] and info["point1"] == "Saturn")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "火星与土星四分相/冲相",
+        lambda: sum(-1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] == ["Mars"] and info["point2"] == "Saturn") or
+                        (info["point2"] == ["Mars"] and info["point1"] == "Saturn")) and
+                    info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "水星/金星/月亮/太阳与木星四分相/冲相",
+         lambda: sum(-1 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == ["Mercury", "Venus", "Sun", "Moon"] and info["point2"] == "Jupiter") or
+                         (info["point2"] == ["Mercury", "Venus", "Sun", "Moon"] and info["point1"] == "Jupiter")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mercury_sun_pluto_square_opposition", "水星/金星/木星/火星/土星与冥王四分相/冲相",
+        lambda: sum(-1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                    if ((info["point1"] in ["Mercury", "Jupiter", "Venus", "Mars", "Saturn"] and info["point2"] == "Pluto") or
+                        (info["point2"] in ["Mercury", "Jupiter", "Venus", "Mars", "Saturn"] and info["point1"] == "Pluto")) and
+                    info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mercury_sun_pluto_square_opposition", "太阳/月亮与冥王四分相/冲相",
+         lambda: sum(-0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] in ["Sun", "Moon"] and info["point2"] == "Pluto") or
+                         (info["point2"] in ["Sun", "Moon"] and info["point1"] == "Pluto")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "金星与火星四分相/冲相",
+         lambda: sum(-0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Venus" and info["point2"] == "Mars") or
+                         (info["point2"] == "Venus" and info["point1"] == "Mars")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "太阳与月亮四分相/冲相",
+         lambda: sum(-0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Sun" and info["point2"] == "Moon") or
+                         (info["point2"] == "Sun" and info["point1"] == "Moon")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "木星/月亮/太阳与火星四分相/冲相",
+         lambda: sum(-1 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == ["Jupiter", "Sun", "Moon"]and info["point2"] == "Mars") or
+                         (info["point2"] == ["Jupiter", "Sun", "Moon"]and info["point1"] == "Mars")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "水星与火星四分相/冲相",
+         lambda: sum(-1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == ["Venus"] and info["point2"] == "Mars") or
+                         (info["point2"] == ["Venus"] and info["point1"] == "Mars")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "火星与上升四分相/冲相",
+         lambda: sum(-0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == ["Mars"] and info["point2"] == "Asc") or
+                         (info["point2"] == ["Mars"] and info["point1"] == "Asc")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "木星/土星/天王/海王与上升四分相/冲相",
+         lambda: sum(-1 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == ["Jupiter", "Neptune", "Uranus"] and info["point2"] == "Asc") or
+                         (info["point2"] == ["Jupiter", "Neptune", "Uranus"] and info["point1"] == "Asc")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        ("mars_saturn_square_opposition", "冥王与上升四分相/冲相",
+         lambda: sum(-1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == ["Pluto"] and info["point2"] == "Asc") or
+                         (info["point2"] == ["Pluto"] and info["point1"] == "Asc")) and
+                     info["aspect_type"] in ["四分相", "冲相"]), None, "aspect_influence"),
+        # 4. 格局结构（最高4分）
+        ("grand_trine", "大三角成立",
+        lambda: check_grand_trine(planet_info, body_aspects), 1.0, "pattern_structure"),
+        ("grand_trine_venus_jupiter_moon", "大三角（含金星/木星/月亮）成立",
+        lambda: check_grand_trine(planet_info, body_aspects,
+                                  required_bodies=["Venus", "Jupiter", "Moon"]), 1.5, "pattern_structure"),
+        ("earth_grand_trine", "土象大三角成立",
+        lambda: check_grand_trine(planet_info, body_aspects, element="土"), 1.5, "pattern_structure"),
+        ("air_grand_trine", "风象大三角成立",
+        lambda: check_grand_trine(planet_info, body_aspects, element="风"), 1.0, "pattern_structure"),
+        ("water_grand_trine", "水象大三角成立",
+        lambda: check_grand_trine(planet_info, body_aspects, element="水"), 1.5, "pattern_structure"),
+        ("minor_trine", "小三角成立",
+        lambda: check_minor_trine(planet_info, body_aspects,
+                                  required_bodies=["Sun", "Moon", "Venus", "Jupiter", "Mars", "Mercury", "Saturn", "Uranus",
+                                                   "Neptune", "Pluto", "Asc", "Mc"]), 0.5, "pattern_structure"),
+        ("minor_trine_venus_jupiter_sun_moon", "小三角（含金星/木星/太阳/月亮）成立",
+        lambda: check_minor_trine(planet_info, body_aspects,
+                                  required_bodies=["Venus", "Jupiter", "Sun", "Moon"]), 1.0, "pattern_structure"),
+        # 5. 典型强化（最高3分）
+        ("sun_cancer_4th", "太阳在巨蟹且在4宫",
+        lambda: any(p[0] == "Sun" and extract_sign_name(p[1]) == "巨蟹座" and p[2] == "4宫" for p in planet_info),
+        1.0, "typical_strengthening"),
+        ("moon_taurus_2nd", "月亮在金牛且在2宫",
+        lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "金牛座" and p[2] == "2宫" for p in planet_info),
+        1.0, "typical_strengthening"),
+        ("venus_libra_7th", "金星在天秤且在7宫",
+        lambda: any(p[0] == "Venus" and extract_sign_name(p[1]) == "天秤座" and p[2] == "7宫" for p in planet_info),
+        1.0, "typical_strengthening"),
+        ("mercury_pisces_5th", "水星在双鱼且在5宫",
+        lambda: any(p[0] == "Mercury" and extract_sign_name(p[1]) == "双鱼座" and p[2] == "5宫" for p in planet_info),
+        1.0, "typical_strengthening"),
+        ("mars_scorpio_8th", "火星在天蝎且在8宫",
+        lambda: any(p[0] == "Mars" and extract_sign_name(p[1]) == "天蝎座" and p[2] == "8宫" for p in planet_info),
+        -1.5, "typical_strengthening"),
+        ("moon_capricorn_6th", "月亮在摩羯且在6宫",
+        lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "摩羯座" and p[2] == "6宫" for p in planet_info),
+        -1.5, "typical_strengthening"),
+        ("sun_aries_12th", "太阳在白羊且在12宫",
+        lambda: any(p[0] == "Sun" and extract_sign_name(p[1]) == "白羊座" and p[2] == "12宫" for p in planet_info),
+        -1.5, "typical_strengthening"),
+        ("venus_taurus_libra_jupiter_2nd_5th", "金星在金牛/天秤 + 木星在2/5宫",
+        lambda: any(p[0] == "Venus" and extract_sign_name(p[1]) in ["金牛座", "天秤座"] for p in planet_info) and
+        any(p[0] == "Jupiter" and p[2] in ["2宫", "5宫"] for p in planet_info),
+        1.5, "typical_strengthening"),
+        ("moon_taurus_cancer_venus_jupiter_trine", "月亮在金牛/巨蟹 + 金星与木星三分相",
+        lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) in ["金牛座", "巨蟹座"] for p in planet_info) and
+        any((info["point1"] == "Venus" and info["point2"] == "Jupiter" and info["aspect_type"] == "三分相") or
+            (info["point2"] == "Venus" and info["point1"] == "Jupiter" and info["aspect_type"] == "三分相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        1.5, "typical_strengthening"),
+        ("jupiter_cancer_sun_jupiter_conj", "木星在巨蟹 + 太阳与木星合相",
+        lambda: any(p[0] == "Jupiter" and extract_sign_name(p[1]) == "巨蟹座" for p in planet_info) and
+        any((info["point1"] == "Sun" and info["point2"] == "Jupiter" and info["aspect_type"] == "合相") or
+            (info["point2"] == "Sun" and info["point1"] == "Jupiter" and info["aspect_type"] == "合相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        1.5, "typical_strengthening"),
+        ("jupiter_cancer_venus_jupiter_conj", "木星在巨蟹 + 金星与木星合相",
+        lambda: any(p[0] == "Jupiter" and extract_sign_name(p[1]) == "巨蟹座" for p in planet_info) and
+        any((info["point1"] == "Venus" and info["point2"] == "Jupiter" and info["aspect_type"] == "合相") or
+            (info["point2"] == "Venus" and info["point1"] == "Jupiter" and info["aspect_type"] == "合相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        1.5, "typical_strengthening"),
+        ("jupiter_11th_mc_conj", "木星在11宫且与中天合相",
+        lambda: any(p[0] == "Jupiter" and p[2] == "11宫" for p in planet_info) and
+        any((info["point1"] == "Jupiter" and info["point2"] == "Mc" and info["aspect_type"] == "合相") or
+            (info["point2"] == "Jupiter" and info["point1"] == "Mc" and info["aspect_type"] == "合相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        1.0, "typical_strengthening"),
+        ("jupiter_5th_sun_9th", "木星在5宫 + 太阳在9宫",
+        lambda: any(p[0] == "Jupiter" and p[2] == "5宫" for p in planet_info) and
+        any(p[0] == "Sun" and p[2] == "9宫" for p in planet_info),
+        1.0, "typical_strengthening"),
+        ("venus_5th_sun_9th", "金星在5宫 + 太阳在9宫",
+        lambda: any(p[0] == "Venus" and p[2] == "5宫" for p in planet_info) and
+        any(p[0] == "Sun" and p[2] == "9宫" for p in planet_info),
+        1.0, "typical_strengthening"),
+        ("jupiter_capricorn_saturn_trine", "木星在摩羯且与土星三分相",
+        lambda: any(p[0] == "Jupiter" and extract_sign_name(p[1]) == "摩羯座" for p in planet_info) and
+        any((info["point1"] == "Jupiter" and info["point2"] == "Saturn" and info["aspect_type"] == "三分相") or
+            (info["point2"] == "Jupiter" and info["point1"] == "Saturn" and info["aspect_type"] == "三分相")
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        -0.5, "typical_strengthening"),
+        ("venus_neptune_square_opposition_jupiter_12th", "金星与海王四分相/冲相 + 木星在12宫",
+        lambda: any(p[0] == "Jupiter" and p[2] == "12宫" for p in planet_info) and
+        any((info["point1"] == "Venus" and info["point2"] == "Neptune" and info["aspect_type"] in ["四分相", "冲相"]) or
+            (info["point2"] == "Venus" and info["point1"] == "Neptune" and info["aspect_type"] in ["四分相", "冲相"])
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        -1.0, "typical_strengthening"),
+        # 6. 补充规则（最高2分）
+        ("fortune_1st_4th_7th_10th_conj_sun_moon_mercury_venus_mars_saturn_jupiter",
+         "福点在1/4/7/10宫且与太阳/水/金/火/土/木合相",
+        lambda: any(p[0] == "Fortune" and p[2] in ["1宫", "4宫", "7宫", "10宫"] for p in asteroid_info) and
+        any(((info["point1"] == "Fortune" and info["point2"] in ["Sun", "Moon", "Mercury", "Venus", "Mars", "Saturn",
+                                                                 "Jupiter"]) or
+             (info["point2"] == "Fortune" and info["point1"] in ["Sun", "Moon", "Mercury", "Venus", "Mars", "Saturn",
+                                                                 "Jupiter"])) and
+            info["aspect_type"] == "合相"
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        1.0, "supplemental"),
+        ("fortune_1st_4th_7th_10th_trine_sextile_sun_moon_venus_jupiter", "福点在1/4/7/10宫且与太阳/金/木三分相/六分相",
+        lambda: any(p[0] == "Fortune" and p[2] in ["1宫", "4宫", "7宫", "10宫"] for p in asteroid_info) and
+        any(((info["point1"] == "Fortune" and info["point2"] in ["Sun", "Moon", "Venus", "Jupiter"]) or
+             (info["point2"] == "Fortune" and info["point1"] in ["Sun", "Moon", "Venus", "Jupiter"])) and
+            info["aspect_type"] in ["三分相", "六分相"]
+            for a in body_aspects for info in [extract_aspect_info(a["aspect"])]),
+        1.0, "supplemental"),
+    ]
+
+    for name, description, condition, delta, group in rules:
+        if condition():
+            applied_delta = delta if delta is not None else condition()
+            if group_scores[group] + applied_delta > max_scores[group]:
+                applied_delta = max_scores[group] - group_scores[group]
+            if group_scores[group] + applied_delta < -max_scores[group]:
+                applied_delta = -(max_scores[group] + group_scores[group])
+            score = max(0, score + applied_delta)
+            group_scores[group] += applied_delta
+            print( f"规则触发: {description} ({name})，得分变化: {applied_delta:+.2f}，当前总分: {score:.2f}，{group} 组得分: {group_scores[group]:+.2f}")
+
+    label = "幸运"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
+    return score
+
+def score_dark(planet_info, asteroid_info, house_table, body_aspects):
+    score = 3.5  # 基础分
+    max_scores = {
+        "core_signs": 4.0,  # 核心星座
+        "house_activity": 3.0,  # 宫位活跃
+        "aspect_influence": 3.0,  # 相位影响
+        "typical_strengthening": 2.0,  # 典型强化
+        "supplemental": 2.0  # 补充规则
+    }
+    group_scores = {group: 0.0 for group in max_scores}
+    rules = [
+        # 1. 核心星座（最高4分）
+        ("mars_pluto_moon_scorpio", "火星/冥王/月亮在天蝎",
+         lambda: sum(2.0 for p in planet_info if p[0] in ["Mars", "Pluto", "Moon"] and
+                     extract_sign_name(p[1]) == "天蝎座"), None, "core_signs"),
+        ("mars_pluto_capricorn", "火星/冥王在摩羯",
+         lambda: sum(1.5 for p in planet_info if p[0] in ["Mars", "Pluto"] and
+                     extract_sign_name(p[1]) == "摩羯座"), None, "core_signs"),
+        ("mars_pluto_aries", "火星/冥王在白羊",
+         lambda: sum(1.0 for p in planet_info if p[0] in ["Mars", "Pluto"] and
+                     extract_sign_name(p[1]) == "白羊座"), None, "core_signs"),
+        ("mars_leo", "火星在狮子",
+         lambda: any(extract_sign_name(p[1]) == "狮子座" for p in planet_info if p[0] == "Mars"), 0.5, "core_signs"),
+        ("moon_pisces_cancer", "月亮在双鱼/巨蟹",
+         lambda: sum(-1.0 for p in planet_info if p[0] == "Moon" and
+                     extract_sign_name(p[1]) in ["双鱼座", "巨蟹座"]), None, "core_signs"),
+        ("mars_pluto_pisces", "火星/冥王在双鱼",
+         lambda: sum(-1.0 for p in planet_info if p[0] in ["Mars", "Pluto"] and
+                     extract_sign_name(p[1]) == "双鱼座"), None, "core_signs"),
+        # 2. 宫位活跃（最高3分）
+        ("mars_8th", "火星在8宫",
+         lambda: sum(2.0 for p in planet_info if p[0] == "Mars" and p[2] == "8宫"), None, "house_activity"),
+        ("pluto_1st_8th", "冥王在1/8宫",
+         lambda: sum(1.5 for p in planet_info if p[0] == "Pluto" and p[2] in ["1宫", "8宫"]), None, "house_activity"),
+        ("moon_8th_12th", "月亮在8/12宫",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Moon" and p[2] in ["8宫", "12宫"]), None, "house_activity"),
+        ("mars_12th", "火星在12宫",
+         lambda: sum(1.0 for p in planet_info if p[0] == "Mars" and p[2] == "12宫"), None, "house_activity"),
+        ("mercury_12th", "水星在12宫",
+         lambda: sum(0.5 for p in planet_info if p[0] == "Mercury" and p[2] == "12宫"), None, "house_activity"),
+        ("venus_7th_11th", "金星在7/11宫",
+         lambda: sum(-1.0 for p in planet_info if p[0] == "Venus" and p[2] in ["7宫", "11宫"]), None,
+         "house_activity"),
+        ("mars_9th", "火星在9宫",
+         lambda: sum(-0.5 for p in planet_info if p[0] == "Mars" and p[2] == "9宫"), None, "house_activity"),
+        # 3. 相位影响（最高3分）
+        ("mars_pluto_conj_square_opposition", "火星与冥王合相/四分/冲相",
+         lambda: sum(2.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Mars" and info["point2"] == "Pluto") or
+                         (info["point2"] == "Mars" and info["point1"] == "Pluto")) and
+                     info["aspect_type"] in ["合相", "四分相", "冲相"]), None, "aspect_influence"),
+        ("moon_pluto_conj_opposition", "月亮与冥王合相/冲相",
+         lambda: sum(1.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Moon" and info["point2"] == "Pluto") or
+                         (info["point2"] == "Moon" and info["point1"] == "Pluto")) and
+                     info["aspect_type"] in ["合相", "冲相"]), None, "aspect_influence"),
+        ("mercury_pluto_conj_square", "水星与冥王合相/四分相",
+         lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Mercury" and info["point2"] == "Pluto") or
+                         (info["point2"] == "Mercury" and info["point1"] == "Pluto")) and
+                     info["aspect_type"] in ["合相", "四分相"]), None, "aspect_influence"),
+        ("mars_uranus_square_conj", "火星与天王四分/合相",
+         lambda: sum(1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Mars" and info["point2"] == "Uranus") or
+                         (info["point2"] == "Mars" and info["point1"] == "Uranus")) and
+                     info["aspect_type"] in ["四分相", "合相"]), None, "aspect_influence"),
+        ("mars_neptune_conj_square", "火星与海王合相/四分",
+         lambda: sum(0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Mars" and info["point2"] == "Neptune") or
+                         (info["point2"] == "Mars" and info["point1"] == "Neptune")) and
+                     info["aspect_type"] in ["合相", "四分相"]), None, "aspect_influence"),
+        ("mars_saturn_conj_trine", "火星与土星合/三分相",
+         lambda: sum(-1.0 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Mars" and info["point2"] == "Saturn") or
+                         (info["point2"] == "Mars" and info["point1"] == "Saturn")) and
+                     info["aspect_type"] in ["合相", "三分相"]), None, "aspect_influence"),
+        ("mercury_jupiter_trine", "水星与木星三分相",
+         lambda: sum(-0.5 for a in body_aspects for info in [extract_aspect_info(a["aspect"])]
+                     if ((info["point1"] == "Mercury" and info["point2"] == "Jupiter") or
+                         (info["point2"] == "Mercury" and info["point1"] == "Jupiter")) and
+                     info["aspect_type"] == "三分相"), None, "aspect_influence"),
+        # 4. 典型强化（最高3分）
+        ("mars_scorpio_pluto_conj_pluto_8th", "火星在天蝎且与冥王合相+冥王在8宫",
+         lambda: any(p[0] == "Mars" and extract_sign_name(p[1]) == "天蝎座" for p in planet_info) and
+                 any(p[0] == "Pluto" and p[2] == "8宫" for p in planet_info) and
+                 any((info["point1"] == "Mars" and info["point2"] == "Pluto" and info["aspect_type"] == "合相") or
+                     (info["point2"] == "Mars" and info["point1"] == "Pluto" and info["aspect_type"] == "合相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.5,
+         "typical_strengthening"),
+        ("pluto_capricorn_mars_12th_pluto_opposition", "冥王在摩羯+火星在12宫且与冥王冲相",
+         lambda: any(p[0] == "Pluto" and extract_sign_name(p[1]) == "摩羯座" for p in planet_info) and
+                 any(p[0] == "Mars" and p[2] == "12宫" for p in planet_info) and
+                 any((info["point1"] == "Mars" and info["point2"] == "Pluto" and info["aspect_type"] == "冲相") or
+                     (info["point2"] == "Mars" and info["point1"] == "Pluto" and info["aspect_type"] == "冲相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.5,
+         "typical_strengthening"),
+        ("moon_scorpio_8th_pluto_conj", "月亮在天蝎且在8宫且与冥合相",
+         lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "天蝎座" and p[2] == "8宫" for p in planet_info) and
+                 any((info["point1"] == "Moon" and info["point2"] == "Pluto" and info["aspect_type"] == "合相") or
+                     (info["point2"] == "Moon" and info["point1"] == "Pluto" and info["aspect_type"] == "合相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.5,
+         "typical_strengthening"),
+        ("mars_aries_pluto_square_pluto_aries", "火星在白羊且与冥王四分相+冥王在白羊",
+         lambda: any(p[0] == "Mars" and extract_sign_name(p[1]) == "白羊座" for p in planet_info) and
+                 any(p[0] == "Pluto" and extract_sign_name(p[1]) == "白羊座" for p in planet_info) and
+                 any((info["point1"] == "Mars" and info["point2"] == "Pluto" and info["aspect_type"] == "四分相") or
+                     (info["point2"] == "Mars" and info["point1"] == "Pluto" and info["aspect_type"] == "四分相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0,
+         "typical_strengthening"),
+        ("mars_8th_uranus_conj_mercury_12th", "火星在8宫且与天王合相+水星在12宫",
+         lambda: any(p[0] == "Mars" and p[2] == "8宫" for p in planet_info) and
+                 any(p[0] == "Mercury" and p[2] == "12宫" for p in planet_info) and
+                 any((info["point1"] == "Mars" and info["point2"] == "Uranus" and info["aspect_type"] == "合相") or
+                     (info["point2"] == "Mars" and info["point1"] == "Uranus" and info["aspect_type"] == "合相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0,
+         "typical_strengthening"),
+        ("pluto_1st_mars_12th_moon_8th", "冥王在1宫+火星在12宫+月亮在8宫",
+         lambda: any(p[0] == "Pluto" and p[2] == "1宫" for p in planet_info) and
+                 any(p[0] == "Mars" and p[2] == "12宫" for p in planet_info) and
+                 any(p[0] == "Moon" and p[2] == "8宫" for p in planet_info), 1.0, "typical_strengthening"),
+        ("mars_scorpio_mercury_12th_pluto_conj", "火星在天蝎+水星在12宫且与冥王合相",
+         lambda: any(p[0] == "Mars" and extract_sign_name(p[1]) == "天蝎座" for p in planet_info) and
+                 any(p[0] == "Mercury" and p[2] == "12宫" for p in planet_info) and
+                 any((info["point1"] == "Mercury" and info["point2"] == "Pluto" and info["aspect_type"] == "合相") or
+                     (info["point2"] == "Mercury" and info["point1"] == "Pluto" and info["aspect_type"] == "合相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0,
+         "typical_strengthening"),
+        ("pluto_scorpio_moon_scorpio_mars_12th", "冥王在天蝎+月亮在天蝎+火星在12宫",
+         lambda: any(p[0] == "Pluto" and extract_sign_name(p[1]) == "天蝎座" for p in planet_info) and
+                 any(p[0] == "Moon" and extract_sign_name(p[1]) == "天蝎座" for p in planet_info) and
+                 any(p[0] == "Mars" and p[2] == "12宫" for p in planet_info), 1.0, "typical_strengthening"),
+        ("mars_capricorn_pluto_square_pluto_8th", "火星在摩羯且与冥王四分相+冥王在8宫",
+         lambda: any(p[0] == "Mars" and extract_sign_name(p[1]) == "摩羯座" for p in planet_info) and
+                 any(p[0] == "Pluto" and p[2] == "8宫" for p in planet_info) and
+                 any((info["point1"] == "Mars" and info["point2"] == "Pluto" and info["aspect_type"] == "四分相") or
+                     (info["point2"] == "Mars" and info["point1"] == "Pluto" and info["aspect_type"] == "四分相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.5,
+         "typical_strengthening"),
+        ("mars_scorpio_uranus_square_mercury_12th", "火星在天蝎且与天王四分相+水星在12宫",
+         lambda: any(p[0] == "Mars" and extract_sign_name(p[1]) == "天蝎座" for p in planet_info) and
+                 any(p[0] == "Mercury" and p[2] == "12宫" for p in planet_info) and
+                 any((info["point1"] == "Mars" and info["point2"] == "Uranus" and info["aspect_type"] == "四分相") or
+                     (info["point2"] == "Mars" and info["point1"] == "Uranus" and info["aspect_type"] == "四分相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0,
+         "typical_strengthening"),
+        ("pluto_aries_mars_aries_pluto_conj", "冥王在白羊+火星在白羊且与冥王合相",
+         lambda: any(p[0] == "Pluto" and extract_sign_name(p[1]) == "白羊座" for p in planet_info) and
+                 any(p[0] == "Mars" and extract_sign_name(p[1]) == "白羊座" for p in planet_info) and
+                 any((info["point1"] == "Mars" and info["point2"] == "Pluto" and info["aspect_type"] == "合相") or
+                     (info["point2"] == "Mars" and info["point1"] == "Pluto" and info["aspect_type"] == "合相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0,
+         "typical_strengthening"),
+        ("moon_scorpio_pluto_opposition_mars_8th", "月亮在天蝎且与冥王冲相+火星在8宫",
+         lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "天蝎座" for p in planet_info) and
+                 any(p[0] == "Mars" and p[2] == "8宫" for p in planet_info) and
+                 any((info["point1"] == "Moon" and info["point2"] == "Pluto" and info["aspect_type"] == "冲相") or
+                     (info["point2"] == "Moon" and info["point1"] == "Pluto" and info["aspect_type"] == "冲相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0,
+         "typical_strengthening"),
+        ("jupiter_1st_sun_trine_mercury_9th", "木星在1宫且与太阳三分相+水星在9宫",
+         lambda: any(p[0] == "Jupiter" and p[2] == "1宫" for p in planet_info) and
+                 any(p[0] == "Mercury" and p[2] == "9宫" for p in planet_info) and
+                 any((info["point1"] == "Jupiter" and info["point2"] == "Sun" and info["aspect_type"] == "三分相") or
+                     (info["point2"] == "Jupiter" and info["point1"] == "Sun" and info["aspect_type"] == "三分相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0,
+         "typical_strengthening"),
+        ("moon_pisces_venus_trine_venus_cancer", "月亮在双鱼且与金星三分相+金星在巨蟹",
+         lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "双鱼座" for p in planet_info) and
+                 any(p[0] == "Venus" and extract_sign_name(p[1]) == "巨蟹座" for p in planet_info) and
+                 any((info["point1"] == "Moon" and info["point2"] == "Venus" and info["aspect_type"] == "三分相") or
+                     (info["point2"] == "Moon" and info["point1"] == "Venus" and info["aspect_type"] == "三分相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0,
+         "typical_strengthening"),
+        ("moon_aquarius_jupiter_conj_jupiter_11th", "月亮在水瓶且与木星合相+木星在11宫",
+         lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "水瓶座" for p in planet_info) and
+                 any(p[0] == "Jupiter" and p[2] == "11宫" for p in planet_info) and
+                 any((info["point1"] == "Moon" and info["point2"] == "Jupiter" and info["aspect_type"] == "合相") or
+                     (info["point2"] == "Moon" and info["point1"] == "Jupiter" and info["aspect_type"] == "合相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0,
+         "typical_strengthening"),
+        ("moon_cancer_venus_conj_venus_libra", "月亮在巨蟹且与金星合相+金星在天秤",
+         lambda: any(p[0] == "Moon" and extract_sign_name(p[1]) == "巨蟹座" for p in planet_info) and
+                 any(p[0] == "Venus" and extract_sign_name(p[1]) == "天秤座" for p in planet_info) and
+                 any((info["point1"] == "Moon" and info["point2"] == "Venus" and info["aspect_type"] == "合相") or
+                     (info["point2"] == "Moon" and info["point1"] == "Venus" and info["aspect_type"] == "合相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0,
+         "typical_strengthening"),
+        ("venus_taurus_moon_taurus_venus_trine", "金星在金牛+月亮在金牛且与金星三分相",
+         lambda: any(p[0] == "Venus" and extract_sign_name(p[1]) == "金牛座" for p in planet_info) and
+                 any(p[0] == "Moon" and extract_sign_name(p[1]) == "金牛座" for p in planet_info) and
+                 any((info["point1"] == "Moon" and info["point2"] == "Venus" and info["aspect_type"] == "三分相") or
+                     (info["point2"] == "Moon" and info["point1"] == "Venus" and info["aspect_type"] == "三分相")
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), -1.0,
+         "typical_strengthening"),
+        # 5. 补充规则（最高2分）
+        ("lilith_8th_12th_mars_pluto_conj_square_opposition", "莉莉丝在8/12宫且与火星/冥王合相/冲相/四分相",
+         lambda: any(p[0] == "Lilith" and p[2] in ["8宫", "12宫"] for p in asteroid_info) and
+                 any(((info["point1"] == "Lilith" and info["point2"] in ["Mars", "Pluto"]) or
+                      (info["point2"] == "Lilith" and info["point1"] in ["Mars", "Pluto"])) and
+                     info["aspect_type"] in ["合相", "冲相", "四分相"]
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 2.0, "supplemental"),
+        ("lilith_8th_12th_saturn_square_opposition", "莉莉丝在8/12宫且与土星冲相/四分相",
+         lambda: any(p[0] == "Lilith" and p[2] in ["8宫", "12宫"] for p in asteroid_info) and
+                 any(((info["point1"] == "Lilith" and info["point2"] == "Saturn") or
+                      (info["point2"] == "Lilith" and info["point1"] == "Saturn")) and
+                     info["aspect_type"] in ["冲相", "四分相"]
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 2.0, "supplemental"),
+        ("chiron_8th_12th_pluto_conj_square_opposition", "凯龙星在8/12宫且与冥王合相/冲相/四分相",
+         lambda: any(p[0] == "Chiron" and p[2] in ["8宫", "12宫"] for p in asteroid_info) and
+                 any(((info["point1"] == "Chiron" and info["point2"] == "Pluto") or
+                      (info["point2"] == "Chiron" and info["point1"] == "Pluto")) and
+                     info["aspect_type"] in ["合相", "冲相", "四分相"]
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 2.0, "supplemental"),
+        ("chiron_8th_12th_mars_square_opposition", "凯龙星在8/12宫且与火星冲相/四分相",
+         lambda: any(p[0] == "Chiron" and p[2] in ["8宫", "12宫"] for p in asteroid_info) and
+                 any(((info["point1"] == "Chiron" and info["point2"] == "Mars") or
+                      (info["point2"] == "Chiron" and info["point1"] == "Mars")) and
+                     info["aspect_type"] in ["冲相", "四分相"]
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 2.0, "supplemental"),
+        ("chiron_4th_saturn_square_opposition", "凯龙星在4宫且与土星冲相/四分相",
+         lambda: any(p[0] == "Chiron" and p[2] == "4宫" for p in asteroid_info) and
+                 any(((info["point1"] == "Chiron" and info["point2"] == "Saturn") or
+                      (info["point2"] == "Chiron" and info["point1"] == "Saturn")) and
+                     info["aspect_type"] in ["冲相", "四分相"]
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("south_node_scorpio_pluto_mars_conj", "南交点在天蝎且与冥王/火星合相",
+         lambda: any(p[0] == "South_node" and extract_sign_name(p[1]) == "天蝎座" for p in asteroid_info) and
+                 any(((info["point1"] == "South_node" and info["point2"] in ["Pluto", "Mars"]) or
+                      (info["point2"] == "South_node" and info["point1"] in ["Pluto", "Mars"])) and
+                     info["aspect_type"] == "合相"
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("south_node_8th_pluto_mars_conj", "南交点在8宫且与冥王/火星合相",
+         lambda: any(p[0] == "South_node" and p[2] == "8宫" for p in asteroid_info) and
+                 any(((info["point1"] == "South_node" and info["point2"] in ["Pluto", "Mars"]) or
+                      (info["point2"] == "South_node" and info["point1"] in ["Pluto", "Mars"])) and
+                     info["aspect_type"] == "合相"
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("south_node_12th_neptune_conj", "南交点在12宫且与海王星合相",
+         lambda: any(p[0] == "South_node" and p[2] == "12宫" for p in asteroid_info) and
+                 any(((info["point1"] == "South_node" and info["point2"] == "Neptune") or
+                      (info["point2"] == "South_node" and info["point1"] == "Neptune")) and
+                     info["aspect_type"] == "合相"
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("north_node_lilith_conj_saturn_pluto_square_opposition", "北交点与莉莉丝合相且与土星/冥王冲相/四分相",
+         lambda: any(((info["point1"] == "North_node" and info["point2"] == "Lilith") or
+                      (info["point2"] == "North_node" and info["point1"] == "Lilith")) and
+                     info["aspect_type"] == "合相"
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]) and
+                 any(((info["point1"] == "North_node" and info["point2"] in ["Saturn", "Pluto"]) or
+                      (info["point2"] == "North_node" and info["point1"] in ["Saturn", "Pluto"])) and
+                     info["aspect_type"] in ["冲相", "四分相"]
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("fortune_scorpio_mars_square_opposition", "福点在天蝎且与火星冲相/四分相",
+         lambda: any(p[0] == "Fortune" and extract_sign_name(p[1]) == "天蝎座" for p in asteroid_info) and
+                 any(((info["point1"] == "Fortune" and info["point2"] == "Mars") or
+                      (info["point2"] == "Fortune" and info["point1"] == "Mars")) and
+                     info["aspect_type"] in ["冲相", "四分相"]
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("fortune_8th_mars_square_opposition", "福点在8宫且与火星冲相/四分相",
+         lambda: any(p[0] == "Fortune" and p[2] == "8宫" for p in asteroid_info) and
+                 any(((info["point1"] == "Fortune" and info["point2"] == "Mars") or
+                      (info["point2"] == "Fortune" and info["point1"] == "Mars")) and
+                     info["aspect_type"] in ["冲相", "四分相"]
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("fortune_12th_neptune_square_opposition", "宿命点在12宫且与海王星四分相/冲相",
+         lambda: any(p[0] == "Vertex" and p[2] == "12宫" for p in asteroid_info) and
+                 any(((info["point1"] == "Fortune" and info["point2"] == "Neptune") or
+                      (info["point2"] == "Fortune" and info["point1"] == "Neptune")) and
+                     info["aspect_type"] in ["冲相", "四分相"]
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+        ("fortune_8th_pluto_mars_conj", "宿命点在8宫且与冥王/火星合相",
+         lambda: any(p[0] == "Vertex" and p[2] == "8宫" for p in asteroid_info) and
+                 any(((info["point1"] == "Fortune" and info["point2"] in ["Pluto", "Mars"]) or
+                      (info["point2"] == "Fortune" and info["point1"] in ["Pluto", "Mars"])) and
+                     info["aspect_type"] == "合相"
+                     for a in body_aspects for info in [extract_aspect_info(a["aspect"])]), 1.0, "supplemental"),
+    ]
+    for name, description, condition, delta, group in rules:
+        if condition():
+            applied_delta = delta if delta is not None else condition()
+            if group_scores[group] + applied_delta > max_scores[group]:
+                applied_delta = max_scores[group] - group_scores[group]
+            if group_scores[group] + applied_delta < -max_scores[group]:
+                applied_delta = -(max_scores[group] + group_scores[group])
+            score = max(0, score + applied_delta)
+            group_scores[group] += applied_delta
+            print(
+                f"规则触发: {description} ({name})，得分变化: {applied_delta:+.2f}，当前总分: {score:.2f}，{group} 组得分: {group_scores[group]:+.2f}")
+
+    label = "阴暗"
+    print(f"最终得分: {score:.2f}，性格标签: {label}")
+    return score
 
 def calculate_personality(planet_info, asteroid_info, house_table, body_aspects):
     """主函数，计算所有性格得分"""
@@ -2695,9 +4159,11 @@ def calculate_personality(planet_info, asteroid_info, house_table, body_aspects)
         "表达": score_expression(planet_info, asteroid_info, house_table, body_aspects),
         "信赖": score_trust(planet_info, asteroid_info, house_table, body_aspects),
         "创意": score_creativity(planet_info, asteroid_info, house_table, body_aspects),
-        "加1":score_one(planet_info, asteroid_info, house_table, body_aspects),
-        "加2":score_two(planet_info, asteroid_info, house_table, body_aspects),
-        "加3":score_three(planet_info, asteroid_info, house_table, body_aspects),
+        "忠义": score_loyalty(planet_info, asteroid_info, house_table, body_aspects),
+        "富贵": score_rich(planet_info, asteroid_info, house_table, body_aspects),
+        "幸运": score_lucky(planet_info, asteroid_info, house_table, body_aspects),
+        "阴暗": score_dark(planet_info, asteroid_info, house_table, body_aspects),
+        "加1": score_one(planet_info, asteroid_info, house_table, body_aspects),
     }
 
     # 调试输出
