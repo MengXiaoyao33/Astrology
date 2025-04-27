@@ -340,7 +340,6 @@ canvas {
 
 .sp-bg-dark{
     transform: scale(0.9);  /* 等比例缩小5% */
-    padding: 8px 16px;
     background: linear-gradient(145deg, #151515, #272727);
     color: #e0e0e0;
     font-family: 'Courier New', monospace;
@@ -356,16 +355,38 @@ canvas {
     animation: flicker 2s infinite alternate;
     transition: all 0.3s ease;
 }
-.sp-bg-dark:hover { background: linear-gradient(145deg, #272727, #151515);
-    color: #ff3333; box-shadow: 0 0 25px rgba(255, 0, 0, 0.6); transform: scale(1.05); }
-.sp-bg-dark::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.3), transparent); animation: glitch 2.5s infinite; }
-@keyframes flicker { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
-@keyframes glitch { 0% { left: -100%; } 100% { left: 100%; } }
+.sp-bg-dark:hover {
+    background: linear-gradient(145deg, #272727, #151515);
+    color: #ff3333;
+    box-shadow: 0 0 25px rgba(255, 0, 0, 0.6);
+    transform: scale(1.05);
+    }
+.sp-bg-dark::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.3), transparent);
+    animation: glitch 2.5s infinite;
+    }
+@keyframes flicker {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; } }
+
+@keyframes glitch {
+    0% { left: -100%; }
+    100% { left: 100%; } }
+
 @keyframes text-flicker {
     0% { text-shadow: 0 0 5px rgba(255, 0, 0, 0.6); }
     50% { text-shadow: 0 0 7px rgba(255, 0, 0, 0.8); }
     100% { text-shadow: 0 0 5px rgba(255, 0, 0, 0.6); } }
+
+// 在控制台运行检测
+
 
 .bg-red { background-color: #ff9999; }
 .bg-orange { background-color: #ffd699; }

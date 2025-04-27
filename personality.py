@@ -3836,7 +3836,7 @@ def score_lucky(planet_info, asteroid_info, house_table, body_aspects):
     return score
 
 def score_dark(planet_info, asteroid_info, house_table, body_aspects):
-    score = 3.5  # 基础分
+    score = 8.5  # 基础分
     max_scores = {
         "core_signs": 4.0,  # 核心星座
         "house_activity": 3.0,  # 宫位活跃
