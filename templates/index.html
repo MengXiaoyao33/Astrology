@@ -4,9 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- X5内核专属设置 -->
-  <meta name="x5-page-mode" content="app">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="x5-page-mode" content="app">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
     <title>星盘生成器</title>
+    <style>
+                 /* Live2D 画布样式 */
+        #live2d-container {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* 确保在顶层 */
+            pointer-events: none;
+        }
+        #live2d-canvas {
+            display: block;
+            width: 100%  ;
+            height: 100%  ;
+            pointer-events: none;
+        }
+    </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
@@ -58,8 +76,7 @@
                 <h3>额外特征标签</h3>
                 <div class="label-container">
                     <div id="traitLabels" class="mb-4"></div>
-
-
+                </div>
             <h4>行星信息</h4>
             <table class="table table-bordered table-hover">
                 <thead class="table-light">
@@ -122,5 +139,303 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/static/js/script.js"></script>
-    </body>
+
+
+  <!-- Live2D 画布 -->
+    <div id="live2d-container">
+        <canvas id="live2d-canvas"></canvas>
+    </div>
+    <!-- Live2D 依赖 -->
+    <script src="{{ url_for('static', filename='js/pixi.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/live2d.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/live2dcubismcore.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/index.min.js') }}"></script>
+    <script>
+        (async function main() {
+            try {
+                // 检查 DOM
+                const canvas = document.getElementById('live2d-canvas');
+                if (!canvas) throw new Error('Canvas 未找到');
+
+            let models = [];
+            let currentExpressionIndex = 0;
+            let currentModelIndex = 0;
+            let isPressing = false; //长按状态
+            let isSwitching = false; // 防止重复切换
+                // 初始化 Pixi.js
+                const app = new PIXI.Application({
+                    view: canvas,
+                    autoStart: true,
+                    resizeTo: window, /*全窗口*/
+                    transparent: true
+                });
+                // 禁用画布交互
+                app.stage.interactive = true;
+
+            const modelPaths = [
+                "{{ url_for('static', filename='assets/lanlanq/小百合.model3.json') }}",
+                "{{ url_for('static', filename='assets/lanlan/蓝百合.model3.json') }}"
+            ];
+            // 加载模型
+            async function init() {
+                try {
+                    console.log('init called');
+                    // 先加载第一个模型（小百合）
+                    let model = await PIXI.live2d.Live2DModel.from(modelPaths[0]);
+                    model.scale.set(0.3);
+                    model.x = window.innerWidth - 200;
+                    model.y = window.innerHeight - 300;
+                    model.anchor.set(0.5, 0.5);
+                    model.visible = true;
+                    model.interactive = true;
+                    app.stage.addChild(model);
+                    setupInteractions(model, 0);
+                    models.push(model);
+                    console.log(`小百合加载成功: ${modelPaths[0]}`, 'Visible:', model.visible, 'Interactive:', model.interactive, 'Stage children:', app.stage.children);
+
+                    // 异步加载第二个模型（other_model）
+                    model = await PIXI.live2d.Live2DModel.from(modelPaths[1]).catch(err => {
+                        console.error(`other_model加载失败: ${modelPaths[1]}`, err);
+                        return null;
+                    });
+                    if (model) {
+                        model.scale.set(0.1);
+                        model.x = window.innerWidth - 200;
+                        model.y = window.innerHeight - 300;
+                        model.anchor.set(0.5, 0.5);
+                        model.visible = false;
+                        model.interactive = false;
+                        app.stage.addChild(model);
+                        setupInteractions(model, 1);
+                        models.push(model);
+                        console.log(`other_model加载成功: ${modelPaths[1]}`, 'Visible:', model.visible, 'Interactive:', model.interactive, 'Stage children:', app.stage.children);
+                    } else {
+                        console.warn('other_model未加载，切换将仅使用小百合');
+                    }
+                } catch (err) {
+                    console.error('小百合加载失败:', err);
+                }
+            }
+            init();
+                // 交互函数（替换为你的实际交互）
+            function setupInteractions(model,index) {
+
+                console.log('模型位置：', model.x, model.y);
+                console.log('模型尺寸：', model.width, model.height);
+
+                 // 模型交互
+                model.interactive = true;
+                model.buttonMode = true; // 手型光标
+                let dragging = false;
+                let dragStart = { x: 0, y: 0 };
+
+                // 边界检测
+                app.stage.on('pointermove', (event) => {
+                    const point = event.data.global;
+                    const modelWidth = model.width;
+                    const modelHeight = model.height;
+                    const margin = 5; // 扩展区域
+                    const isNearModel =
+                        point.x >= model.x - modelWidth / 2 - margin &&
+                        point.x <= model.x + modelWidth / 2 + margin &&
+                        point.y >= model.y - modelHeight / 2 - margin &&
+                        point.y <= model.y + modelHeight / 2 + margin;
+
+                    if (isNearModel) {
+                        canvas.style.pointerEvents = 'auto'; // 靠近模型，不穿透
+                        console.log('靠近模型：', point.x, point.y);
+                    } else {
+                        canvas.style.pointerEvents = 'none'; // 远离模型，穿透
+                        console.log('远离模型：', point.x, point.y);
+                    }
+                });
+                // 拖动
+                model.on('mousedown', (event) => {
+                    console.log('mousedown triggered');
+                    dragging = true;
+                    dragDistance = 0;
+                    const pos = event.data.global;
+                    dragStart.x = pos.x - model.x;
+                    dragStart.y = pos.y - model.y;
+                });
+                app.stage.on('mousemove', (event) => {
+                    if (dragging) {
+                        const pos = event.data.global;
+                        dragDistance += Math.abs(pos.x - dragStart.x) + Math.abs(pos.y - dragStart.y);
+                        if (dragDistance > 5) { // 阈值 5 像素
+                            model.x = Math.max(50, Math.min(pos.x - dragStart.x, window.innerWidth - 50));
+                            model.y = Math.max(50, Math.min(pos.y - dragStart.y, window.innerHeight - 50));
+                            console.log('拖动：', model.x, model.y);
+
+                        }
+                    }
+                });
+                app.stage.on('mouseup', () => {
+                    console.log('mouseup，距离：', dragDistance);
+                    dragging = false;
+                    canvas.style.pointerEvents = 'none'; // 拖动结束，恢复穿透
+
+                });
+
+                app.stage.on('mouseupoutside', () => {
+                    console.log('mouseupoutside triggered');
+                    dragging = false;
+                    canvas.style.pointerEvents = 'none';
+                });
+
+                // 触摸支持
+                model.on('touchstart', (event) => {
+                    console.log('touchstart triggered');
+                    dragging = true;
+                    const pos = event.data.global;
+                    dragStart.x = pos.x - model.x;
+                    dragStart.y = pos.y - model.y;
+                });
+                app.stage.on('touchmove', (event) => {
+                    if (dragging) {
+                        const pos = event.data.global;
+                        model.x = Math.max(50, Math.min(pos.x - dragStart.x, window.innerWidth - 50));
+                        model.y = Math.max(50, Math.min(pos.y - dragStart.y, window.innerHeight - 50));
+                        console.log('触摸拖动位置：', model.x, model.y);
+                    }
+                });
+                app.stage.on('touchend', () => {
+                    console.log('touchend triggered');
+                    dragging = false;
+                    canvas.style.pointerEvents = 'none';
+                });
+                app.stage.on('touchendoutside', () => {
+                    console.log('touchendoutside triggered');
+                    dragging = false;
+                    canvas.style.pointerEvents = 'none';
+                });
+
+                //点击切换表情
+
+                const expressions = model.internalModel.settings.expressions || [];
+
+                model.on('click', (event) => {
+                    if (dragDistance <= 5) {
+                        console.log('点击模型，尝试切换表情');
+                        dragging = false; // 防止拖动干扰
+                        if (expressions.length > 0) {
+                            currentExpressionIndex = (currentExpressionIndex + 1) % expressions.length;
+                            const expressionName = expressions[currentExpressionIndex].name;
+                            model.expression(expressionName);
+                            console.log('设置表情：', expressionName);
+                            feedbackDiv.textContent = `表情：${expressionName}`;
+                            feedbackDiv.style.left = `${model.x}px`;
+                            feedbackDiv.style.top = `${model.y - model.height / 2 - 20}px`;
+                            feedbackDiv.style.opacity = '1';
+                            setTimeout(() => { feedbackDiv.style.opacity = '0'; }, 1000);
+                        } else {
+                                feedbackDiv.textContent = '无可用表情';
+                                feedbackDiv.style.opacity = '1';
+                                setTimeout(() => { feedbackDiv.style.opacity = '0'; }, 1000);
+                        }
+                    }
+                });
+                   // 点击触发动画
+                const motions = model.internalModel.settings.motions || {};
+                const motionGroups = Object.keys(motions);
+                console.log('可用动作组：', motionGroups);
+                model.on('dblclick', (event) => {
+                    console.log('双击模型，触发动画');
+                    if (motionGroups.length > 0) {
+                        const group = motionGroups[0]; // 示例：用第一个动作组（如 "idle"）
+                        model.motion(group, 0); // 播放第一个动作
+                        console.log('播放动作：', group);
+
+                        // 点击反馈
+                        feedbackDiv.textContent = `动作：${group}`;
+                        feedbackDiv.style.left = `${model.x}px`;
+                        feedbackDiv.style.top = `${model.y - model.height / 2 - 20}px`;
+                        feedbackDiv.style.opacity = '1';
+                        setTimeout(() => {
+                            feedbackDiv.style.opacity = '0';
+                        }, 1000);
+                    }
+                });
+                  // 模型缩放
+                canvas.addEventListener('wheel', (event) => {
+                    const isNearModel = // 复用边界检测
+                        event.clientX >= model.x - model.width / 2 - 20 &&
+                        event.clientX <= model.x + model.width / 2 + 20 &&
+                        event.clientY >= model.y - model.height / 2 - 20 &&
+                        event.clientY <= model.y + model.height / 2 + 20;
+                    if (isNearModel) {
+                        event.preventDefault(); // 阻止页面滚动
+                        const scaleChange = event.deltaY > 0 ? 0.9 : 1.1; // 缩小/放大速度
+                        const newScale = Math.max(0.1, Math.min(model.scale.x * scaleChange, 1)); // 限制 0.5-2
+                        model.scale.set(newScale);
+                        console.log('缩放：', newScale);
+
+                        // 点击反馈
+                        feedbackDiv.textContent = `缩放：${newScale.toFixed(2)}x`;
+                        feedbackDiv.style.left = `${model.x}px`;
+                        feedbackDiv.style.top = `${model.y - model.height / 2 - 20}px`;
+                        feedbackDiv.style.opacity = '1';
+                        setTimeout(() => {
+                            feedbackDiv.style.opacity = '0';
+                        }, 1000);
+                    }
+                });
+               // 随机闲置动画
+                if (motionGroups.length > 0) {
+                    const playRandomMotion = () => {
+                        const group = motionGroups[Math.floor(Math.random() * motionGroups.length)];
+                        const index = Math.floor(Math.random() * motions[group].length);
+                        model.motion(group, index);
+                        console.log('随机动作：', group, index);
+                    };
+                    setInterval(playRandomMotion, 5000 + Math.random() * 5000); // 5-10秒
+                }
+
+                    // 长按切换
+                model.on('mousedown', () => {
+                    if (isSwitching) return;
+                    isPressing = true;
+                    console.log('Mouse down, starting switch timer');
+                    setTimeout(async () => {
+                        if (isPressing && !isSwitching ) {
+                            isSwitching = true;
+                            try{
+                                // 隐藏当前模型
+                                models[currentModelIndex].visible = false;
+                                models[currentModelIndex].interactive = false;
+                                console.log(`隐藏模型: ${modelPaths[currentModelIndex]}`);
+                                // 更新索引，显示新模型
+                                currentModelIndex = (currentModelIndex + 1) % modelPaths.length;
+                                models[currentModelIndex].visible = true;
+                                models[currentModelIndex].interactive = true;
+                                console.log(`显示模型: ${modelPaths[currentModelIndex]}`);
+                            }    catch (err) { console.error('模型切换失败:', err);}
+                                 finally {
+                                     isSwitching = false;
+                                 }
+                        }
+                    }, 2500);
+                });
+                model.on('mouseup', () => {
+                    isPressing = false;
+                });
+            }
+
+
+                // 窗口调整
+                window.addEventListener('resize', () => {
+                    console.log('窗口调整：', window.innerWidth, window.innerHeight);
+                    model.x = window.innerWidth - 100;
+                    model.y = window.innerHeight - 100;
+                    app.renderer.resize(window.innerWidth, window.innerHeight);
+                    app.renderer.view.style.width = '100%';
+                    app.renderer.view.style.height = '100%';
+                    console.log('调整后画布尺寸：', app.screen.width, app.screen.height);
+                });
+            } catch (error) {
+                console.error("加载 Live2D 模型失败：", error);
+            }
+        })();
+    </script>
+</body>
 </html>

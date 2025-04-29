@@ -1,0 +1,24 @@
+{
+  "name": "astrology",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MengXiaoyao33/Astrology.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/MengXiaoyao33/Astrology/issues"
+  },
+  "homepage": "https://github.com/MengXiaoyao33/Astrology#readme",
+  "description": "",
+  "dependencies": {
+    "pixi-live2d-display": "^0.4.0",
+    "pixi.js": "^6.0.0"
+  }
+}

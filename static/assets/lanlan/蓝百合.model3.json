@@ -1,0 +1,34 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "蓝百合.moc3",
+		"Textures": [
+			"蓝百合.8192/texture_00.png",
+			"蓝百合.8192/texture_01.png"
+		],
+		"Physics": "蓝百合.physics3.json",
+		"DisplayInfo": "蓝百合.cdi3.json",
+		"Expressions": [
+            {"Name": "星星眼", "File": "星星眼.exp3.json"},
+            {"Name": "流汗", "File": "流汗.exp3.json"},
+			{"Name": "爱心眼", "File": "爱心眼.exp3.json"},
+			{"Name": "生气", "File": "生气.exp3.json"},
+			{"Name": "脸红", "File": "脸红.exp3.json"},
+			{"Name": "话筒", "File": "话筒.exp3.json"},
+			{"Name": "黑脸", "File": "黑脸.exp3.json"},
+			{"Name": "问号", "File": "问号.exp3.json"}
+		]
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		},
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	]
+}

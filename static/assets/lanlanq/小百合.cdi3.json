@@ -1,0 +1,448 @@
+{
+	"Version": 3,
+	"Parameters": [
+		{
+			"Id": "SJ",
+			"GroupId": "",
+			"Name": "手机"
+		},
+		{
+			"Id": "G",
+			"GroupId": "",
+			"Name": "!"
+		},
+		{
+			"Id": "W",
+			"GroupId": "",
+			"Name": "?"
+		},
+		{
+			"Id": "TS",
+			"GroupId": "",
+			"Name": "吐舌"
+		},
+		{
+			"Id": "N",
+			"GroupId": "",
+			"Name": "奶茶"
+		},
+		{
+			"Id": "S",
+			"GroupId": "",
+			"Name": "手机"
+		},
+		{
+			"Id": "M",
+			"GroupId": "",
+			"Name": "麦"
+		},
+		{
+			"Id": "C",
+			"GroupId": "",
+			"Name": "茶杯"
+		},
+		{
+			"Id": "Param65",
+			"GroupId": "",
+			"Name": "生气"
+		},
+		{
+			"Id": "Param125",
+			"GroupId": "",
+			"Name": "委屈"
+		},
+		{
+			"Id": "MM",
+			"GroupId": "",
+			"Name": "眯眼"
+		},
+		{
+			"Id": "Param31",
+			"GroupId": "",
+			"Name": "汗"
+		},
+		{
+			"Id": "Param124",
+			"GroupId": "",
+			"Name": "脸红"
+		},
+		{
+			"Id": "Param123",
+			"GroupId": "",
+			"Name": "晕晕眼"
+		},
+		{
+			"Id": "Param85",
+			"GroupId": "",
+			"Name": "嘴巴 物理"
+		},
+		{
+			"Id": "Param115",
+			"GroupId": "",
+			"Name": "怒"
+		},
+		{
+			"Id": "Param117",
+			"GroupId": "",
+			"Name": "眉物理2"
+		},
+		{
+			"Id": "Param114",
+			"GroupId": "",
+			"Name": "笑"
+		},
+		{
+			"Id": "Param2",
+			"GroupId": "",
+			"Name": "右眉物理"
+		},
+		{
+			"Id": "Param",
+			"GroupId": "",
+			"Name": "左眉物理"
+		},
+		{
+			"Id": "Param109",
+			"GroupId": "",
+			"Name": "右眼物理1"
+		},
+		{
+			"Id": "Param111",
+			"GroupId": "",
+			"Name": "右眼物理2"
+		},
+		{
+			"Id": "Param110",
+			"GroupId": "",
+			"Name": "左眼物理1"
+		},
+		{
+			"Id": "Param112",
+			"GroupId": "",
+			"Name": "左眼物理2"
+		},
+		{
+			"Id": "Param4",
+			"GroupId": "",
+			"Name": "前发x1"
+		},
+		{
+			"Id": "Param5",
+			"GroupId": "",
+			"Name": "前发x2"
+		},
+		{
+			"Id": "Param83",
+			"GroupId": "",
+			"Name": "前发y1"
+		},
+		{
+			"Id": "Param84",
+			"GroupId": "",
+			"Name": "前发y2"
+		},
+		{
+			"Id": "Param113",
+			"GroupId": "",
+			"Name": "球球物理x"
+		},
+		{
+			"Id": "ParamBodyAngleY2",
+			"GroupId": "",
+			"Name": "身体Y2"
+		},
+		{
+			"Id": "ParamAngleX",
+			"GroupId": "",
+			"Name": "角度 X"
+		},
+		{
+			"Id": "ParamAngleY",
+			"GroupId": "",
+			"Name": "角度 Y"
+		},
+		{
+			"Id": "ParamAngleZ",
+			"GroupId": "",
+			"Name": "角度 Z"
+		},
+		{
+			"Id": "ParamEyeLOpen",
+			"GroupId": "",
+			"Name": "左眼　开闭"
+		},
+		{
+			"Id": "ParamEyeLSmile",
+			"GroupId": "",
+			"Name": "左眼　微笑"
+		},
+		{
+			"Id": "ParamEyeROpen",
+			"GroupId": "",
+			"Name": "右眼"
+		},
+		{
+			"Id": "ParamEyeRSmile",
+			"GroupId": "",
+			"Name": "右眼　微笑"
+		},
+		{
+			"Id": "ParamEyeBallX",
+			"GroupId": "",
+			"Name": "眼珠 X"
+		},
+		{
+			"Id": "ParamEyeBallY",
+			"GroupId": "",
+			"Name": "眼珠 Y"
+		},
+		{
+			"Id": "ParamBrowLY",
+			"GroupId": "",
+			"Name": "左眉上下"
+		},
+		{
+			"Id": "ParamBrowRY",
+			"GroupId": "",
+			"Name": "右眉　上下"
+		},
+		{
+			"Id": "ParamBrowLX",
+			"GroupId": "",
+			"Name": "左眉　左右"
+		},
+		{
+			"Id": "ParamBrowRX",
+			"GroupId": "",
+			"Name": "右眉　左右"
+		},
+		{
+			"Id": "ParamBrowLAngle",
+			"GroupId": "",
+			"Name": "左眉　角度"
+		},
+		{
+			"Id": "ParamBrowRAngle",
+			"GroupId": "",
+			"Name": "右眉　角度"
+		},
+		{
+			"Id": "ParamBrowLForm",
+			"GroupId": "",
+			"Name": "左眉　変形"
+		},
+		{
+			"Id": "ParamBrowRForm",
+			"GroupId": "",
+			"Name": "右眉　変形"
+		},
+		{
+			"Id": "ParamMouthForm",
+			"GroupId": "",
+			"Name": "嘴　变形"
+		},
+		{
+			"Id": "ParamMouthOpenY",
+			"GroupId": "",
+			"Name": "嘴　张开和闭合"
+		},
+		{
+			"Id": "ParamCheek",
+			"GroupId": "",
+			"Name": "脸颊泛红"
+		},
+		{
+			"Id": "ParamBodyAngleX",
+			"GroupId": "",
+			"Name": "身体旋转　X"
+		},
+		{
+			"Id": "ParamBodyAngleY",
+			"GroupId": "",
+			"Name": "身体旋转　Y"
+		},
+		{
+			"Id": "ParamBodyAngleZ",
+			"GroupId": "",
+			"Name": "身体旋转　Z"
+		},
+		{
+			"Id": "ParamBreath",
+			"GroupId": "",
+			"Name": "呼吸"
+		},
+		{
+			"Id": "Param3",
+			"GroupId": "",
+			"Name": "左前"
+		},
+		{
+			"Id": "Param6",
+			"GroupId": "",
+			"Name": "左前末"
+		},
+		{
+			"Id": "Param7",
+			"GroupId": "",
+			"Name": "有前"
+		},
+		{
+			"Id": "Param8",
+			"GroupId": "",
+			"Name": "右前末"
+		}
+	],
+	"ParameterGroups": [],
+	"Parts": [
+		{
+			"Id": "Part61",
+			"Name": "按键"
+		},
+		{
+			"Id": "Part3",
+			"Name": "茶杯"
+		},
+		{
+			"Id": "Part4",
+			"Name": "右手"
+		},
+		{
+			"Id": "Part32",
+			"Name": "人"
+		},
+		{
+			"Id": "Part72",
+			"Name": "汗"
+		},
+		{
+			"Id": "Part76",
+			"Name": "生气"
+		},
+		{
+			"Id": "Part77",
+			"Name": "脸红"
+		},
+		{
+			"Id": "Part87",
+			"Name": "！！！"
+		},
+		{
+			"Id": "Part82",
+			"Name": "？"
+		},
+		{
+			"Id": "Part83",
+			"Name": "委屈"
+		},
+		{
+			"Id": "Part88",
+			"Name": "》《"
+		},
+		{
+			"Id": "Part59",
+			"Name": "晕晕"
+		},
+		{
+			"Id": "Part33",
+			"Name": "组 1"
+		},
+		{
+			"Id": "Part34",
+			"Name": "前发"
+		},
+		{
+			"Id": "Part41",
+			"Name": "眼睛"
+		},
+		{
+			"Id": "Part45",
+			"Name": "脸"
+		},
+		{
+			"Id": "Part47",
+			"Name": "后发"
+		},
+		{
+			"Id": "Part48",
+			"Name": "脖子"
+		},
+		{
+			"Id": "Part49",
+			"Name": "左手"
+		},
+		{
+			"Id": "Part52",
+			"Name": "上衣"
+		},
+		{
+			"Id": "Part53",
+			"Name": "左腿"
+		},
+		{
+			"Id": "Part55",
+			"Name": "身体"
+		},
+		{
+			"Id": "Part56",
+			"Name": "右手"
+		},
+		{
+			"Id": "Part60",
+			"Name": "后腿"
+		},
+		{
+			"Id": "Part",
+			"Name": "眉毛"
+		},
+		{
+			"Id": "Part42",
+			"Name": "左"
+		},
+		{
+			"Id": "Part43",
+			"Name": "右"
+		},
+		{
+			"Id": "Part46",
+			"Name": "嘴"
+		},
+		{
+			"Id": "Part50",
+			"Name": "小臂"
+		},
+		{
+			"Id": "Part51",
+			"Name": "大臂"
+		},
+		{
+			"Id": "jio",
+			"Name": "jio"
+		},
+		{
+			"Id": "Part54",
+			"Name": "腿"
+		},
+		{
+			"Id": "Part57",
+			"Name": "小臂"
+		},
+		{
+			"Id": "Part58",
+			"Name": "大臂"
+		}
+	],
+	"CombinedParameters": [
+		[
+			"Param4",
+			"Param5"
+		],
+		[
+			"Param83",
+			"Param84"
+		],
+		[
+			"Param3",
+			"Param6"
+		]
+	]
+}

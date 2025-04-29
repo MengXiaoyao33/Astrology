@@ -1,0 +1,14 @@
+node_modules/
+.idea/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+.env
+model/
+
+remarks.txt
+shuchu.py
+test.py
+text.html
+text2.html

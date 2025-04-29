@@ -3,10 +3,14 @@ astrology_app/
 │   ├── seas_18.se1       # 主要行星 + Ceres, Pallas, Juno, Vesta
 │   ├── se02060.se1      # Chiron
 ├── static/
+│   ├──assets/
+│   │
 │   ├── css/
 │   │   └── style.css     # 自定义样式
 │   ├── js/
-│   │   └── script.js     # 前端逻辑
+│      ├── script.js     # 前端逻辑
+│      ├── pixi.min.js    #pixi文件
+│      └── live
 ├── templates/
 │   └── index.html        # 主页面
 ├── app.py                # 后端逻辑

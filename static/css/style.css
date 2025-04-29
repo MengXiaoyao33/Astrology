@@ -149,7 +149,7 @@ h3, h4 {
     border: 1px solid #ddd;  /* 调试用临时边框（正式使用建议删除） */
 }
 
-canvas {
+.canvas {
     display: block !important;          /* 强制转为块级元素显示 */
     width: 100% !important;             /* 宽度撑满父容器 */
     height: 400px !important;           /* 固定高度设置 */
@@ -430,3 +430,12 @@ canvas {
         border: 1px solid rgba(255, 182, 193, 1);
         background-color: rgba(255, 182, 193, 0.5);
     }
+
+       /* 保留原网页样式 */
+        body {
+            margin: 0;
+            padding: 0;
+            /* 允许滚动 */
+        }
+
+
