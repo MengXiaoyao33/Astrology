@@ -23,7 +23,7 @@
             width: 100%  ;
             height: 100%  ;
             pointer-events: none;
-
+            touch-action:none;
         }
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
@@ -309,14 +309,13 @@
                 });
                 app.stage.on('touchend', () => {
                     dragging = false;
-                    canvas.style.pointerEvents = 'none'; // 拖动结束，恢复穿透
-
+                    canvas.style.touchAction = 'auto'; // 手机恢复默认行为
                 });
 
                 app.stage.on('touchendoutside', () => {
                     console.log('touchendoutside triggered');
                     dragging = false;
-                    canvas.style.pointerEvents = 'none';
+                    canvas.style.touchAction = 'auto'; // 手机恢复默认行为
                 });
 
 
