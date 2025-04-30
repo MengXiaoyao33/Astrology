@@ -245,9 +245,11 @@
 
                     if (isNearModel) {
                         canvas.style.pointerEvents = 'auto'; // 靠近模型，不穿透
+                        canvas.style.touchAction = 'none'; // 手机禁用默认滚动/缩放
                         console.log('靠近模型：', point.x, point.y);
                     } else {
                         canvas.style.pointerEvents = 'none'; // 远离模型，穿透
+                        canvas.style.touchAction = 'auto'; // 手机恢复默认行为
                         console.log('远离模型：', point.x, point.y);
                     }
                 });
