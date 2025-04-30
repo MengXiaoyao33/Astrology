@@ -8,6 +8,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
     <title>星盘生成器</title>
     <style>
+
                  /* Live2D 画布样式 */
         #live2d-container {
             position: fixed;
@@ -254,6 +255,10 @@
                 });
 
 
+
+
+
+
                 // 边界检测
                 app.stage.on('pointermove', (event) => {
                     const point = event.data.global;
@@ -268,14 +273,55 @@
 
                     if (isNearModel) {
                         canvas.style.pointerEvents = 'auto'; // 靠近模型，不穿透
-                        canvas.style.touchAction = 'none'; // 手机禁用默认滚动/缩放
                         console.log('靠近模型：', point.x, point.y);
                     } else {
                         canvas.style.pointerEvents = 'auta'; // 远离模型，穿透
-                        canvas.style.touchAction = 'auto'; // 手机恢复默认行为
                         console.log('远离模型：', point.x, point.y);
                     }
                 });
+
+                canvas.addEventListener('touchstart', (event) => {
+                    const touch = event.touches[0];
+                    const x = touch.clientX - canvas.offsetLeft;
+                    const y = touch.clientY - canvas.offsetTop;
+                    if (isWithinModel(x, y)) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        dragging = true;
+                        dragStartX = x;
+                        dragStartY = y;
+                    }
+                });
+
+                canvas.addEventListener('touchmove', (event) => {
+                    if (dragging) {
+                        const touch = event.touches[0];
+                        const x = touch.clientX - canvas.offsetLeft;
+                        const y = touch.clientY - canvas.offsetTop;
+                        if (isWithinModel(x, y)) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            model.x += x - dragStartX;
+                            model.y += y - dragStartY;
+                            dragStartX = x;
+                            dragStartY = y;
+                        } else {
+                            dragging = false;
+                        }
+                    }
+                });
+
+                canvas.addEventListener('touchend', () => {
+                    dragging = false;
+                });
+
+                function isWithinModel(x, y) {
+                    const modelWidth = model.width * model.scale.x;
+                    const modelHeight = model.height * model.scale.y;
+                    const margin = 10;
+                    return x >= model.x - modelWidth / 2 - margin && x <= model.x + modelWidth / 2 + margin && y >= model.y - modelHeight / 2 - margin && y <= model.y + modelHeight / 2 + margin;
+                }
+
                 // 拖动
                 model.on('mousedown', (event) => {
                     console.log('mousedown triggered');
