@@ -407,7 +407,9 @@
                 let longPressTimer = null;
 
                 model.on('touchstart', (e) => {
-                    e.data.originalEvent.preventDefault(); // 阻止默认行为（如页面滚动）
+                    const event = e.data.originalEvent;
+                    event.preventDefault(); // 阻止默认行为
+                    event.stopPropagation(); // 阻止事件冒泡
                     const touches = e.data.originalEvent.touches;
 
                     if (touches.length === 1) {
@@ -441,7 +443,9 @@
                 });
 
                 model.on('touchmove', (e) => {
-                    e.data.originalEvent.preventDefault();
+                     const event = e.data.originalEvent;
+                    event.preventDefault(); // 阻止默认行为
+                    event.stopPropagation(); // 阻止事件冒泡
                     const touches = e.data.originalEvent.touches;
 
                     if (isDragging && touches.length === 1) {
@@ -465,6 +469,9 @@
                 });
 
                 model.on('touchend', (e) => {
+                    const event = e.data.originalEvent;
+                    event.preventDefault(); // 阻止默认行为
+                    event.stopPropagation(); // 阻止事件冒泡
                     const touches = e.data.originalEvent.changedTouches;
                     if (touches.length === 1 && isDragging && !isPressing) {
                         // 单指松开：触发点击（换表情）
@@ -481,14 +488,17 @@
                     clearTimeout(longPressTimer); // 取消长按
                 });
 
+
                 // 切换模型
                 function switchModel() {
                     if (models.length < 2) return;
                     models[currentModelIndex].visible = false;
                     models[currentModelIndex].interactive = false;
+                    models[currentModelIndex].interactiveChildren = false;
                     currentModelIndex = (currentModelIndex + 1) % models.length;
                     models[currentModelIndex].visible = true;
                     models[currentModelIndex].interactive = true;
+                    models[currentModelIndex].interactiveChildren = true;
                     console.log(`切换到模型: ${modelPaths[currentModelIndex]}`);
                 }
 
