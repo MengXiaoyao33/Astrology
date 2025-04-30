@@ -160,6 +160,7 @@
             let models = [];
             let currentExpressionIndex = 0;
             let currentModelIndex = 0;
+            let lastTouchDistance = 0; // 记录上一次双指距离
             let isPressing = false; //长按状态
             let isSwitching = false; // 防止重复切换
                 // 初始化 Pixi.js
@@ -282,11 +283,11 @@
                     dragging = false;
                     canvas.style.pointerEvents = 'none';
                 });
-
-                // 触摸支持
+                // 触摸拖动
                 model.on('touchstart', (event) => {
                     console.log('touchstart triggered');
                     dragging = true;
+                    dragDistance = 0;
                     const pos = event.data.global;
                     dragStart.x = pos.x - model.x;
                     dragStart.y = pos.y - model.y;
@@ -294,27 +295,54 @@
                 app.stage.on('touchmove', (event) => {
                     if (dragging) {
                         const pos = event.data.global;
-                        model.x = Math.max(50, Math.min(pos.x - dragStart.x, window.innerWidth - 50));
-                        model.y = Math.max(50, Math.min(pos.y - dragStart.y, window.innerHeight - 50));
-                        console.log('触摸拖动位置：', model.x, model.y);
+                        dragDistance += Math.abs(pos.x - dragStart.x) + Math.abs(pos.y - dragStart.y);
+                        if (dragDistance > 5) { // 阈值 5 像素
+                            model.x = Math.max(50, Math.min(pos.x - dragStart.x, window.innerWidth - 50));
+                            model.y = Math.max(50, Math.min(pos.y - dragStart.y, window.innerHeight - 50));
+                            console.log('拖动：', model.x, model.y);
+
+                        }
                     }
                 });
-                app.stage.on('touchend', () => {
-                    console.log('touchend triggered');
+                app.stage.on('ouchend', () => {
                     dragging = false;
-                    canvas.style.pointerEvents = 'none';
+                    canvas.style.pointerEvents = 'none'; // 拖动结束，恢复穿透
+
                 });
+
                 app.stage.on('touchendoutside', () => {
                     console.log('touchendoutside triggered');
                     dragging = false;
                     canvas.style.pointerEvents = 'none';
                 });
 
-                //点击切换表情
 
+                //点击切换表情
                 const expressions = model.internalModel.settings.expressions || [];
 
                 model.on('click', (event) => {
+                    if (dragDistance <= 5) {
+                        console.log('点击模型，尝试切换表情');
+                        dragging = false; // 防止拖动干扰
+                        if (expressions.length > 0) {
+                            currentExpressionIndex = (currentExpressionIndex + 1) % expressions.length;
+                            const expressionName = expressions[currentExpressionIndex].name;
+                            model.expression(expressionName);
+                            console.log('设置表情：', expressionName);
+                            feedbackDiv.textContent = `表情：${expressionName}`;
+                            feedbackDiv.style.left = `${model.x}px`;
+                            feedbackDiv.style.top = `${model.y - model.height / 2 - 20}px`;
+                            feedbackDiv.style.opacity = '1';
+                            setTimeout(() => { feedbackDiv.style.opacity = '0'; }, 1000);
+                        } else {
+                                feedbackDiv.textContent = '无可用表情';
+                                feedbackDiv.style.opacity = '1';
+                                setTimeout(() => { feedbackDiv.style.opacity = '0'; }, 1000);
+                        }
+                    }
+                });
+                //触摸切换表情
+                model.on('tap', (event) => {
                     if (dragDistance <= 5) {
                         console.log('点击模型，尝试切换表情');
                         dragging = false; // 防止拖动干扰
@@ -380,6 +408,60 @@
                         }, 1000);
                     }
                 });
+                // 双指模型缩放
+                canvas.addEventListener('touchmove', (event) => {
+                    if (event.touches.length === 2) { // 确保是双指
+                        event.preventDefault(); // 阻止页面缩放/滚动
+
+                        // 获取两个触摸点的坐标
+                        const touch1 = event.touches[0];
+                        const touch2 = event.touches[1];
+                        const touchX = (touch1.clientX + touch2.clientX) / 2; // 触摸中心
+                        const touchY = (touch1.clientY + touch2.clientY) / 2;
+
+                        // 复用边界检测
+                        const isNearModel =
+                            touchX >= model.x - model.width / 2 - 20 &&
+                            touchX <= model.x + model.width / 2 + 20 &&
+                            touchY >= model.y - model.height / 2 - 20 &&
+                            touchY <= model.y + model.height / 2 + 20;
+
+                        if (isNearModel) {
+                            // 计算当前双指距离
+                            const currentDistance = Math.hypot(
+                                touch1.clientX - touch2.clientX,
+                                touch1.clientY - touch2.clientY
+                            );
+
+                            if (lastTouchDistance !== 0) {
+                                // 计算缩放比例（类似 wheel 的 deltaY）
+                                const scaleChange = currentDistance > lastTouchDistance ? 1.1 : 0.9; // 双指张开放大，合拢缩小
+                                const newScale = Math.max(0.1, Math.min(model.scale.x * scaleChange, 1)); // 限制 0.1-1
+                                model.scale.set(newScale);
+                                console.log('缩放：', newScale);
+
+                                // 点击反馈
+                                feedbackDiv.textContent = `缩放：${newScale.toFixed(2)}x`;
+                                feedbackDiv.style.left = `${model.x}px`;
+                                feedbackDiv.style.top = `${model.y - model.height / 2 - 20}px`;
+                                feedbackDiv.style.opacity = '1';
+                                setTimeout(() => {
+                                    feedbackDiv.style.opacity = '0';
+                                }, 1000);
+                            }
+
+                            lastTouchDistance = currentDistance; // 更新距离
+                        }
+                    }
+                });
+
+                // 触摸结束时重置距离
+                canvas.addEventListener('touchend', () => {
+                    lastTouchDistance = 0;
+                });
+                canvas.addEventListener('touchcancel', () => {
+                    lastTouchDistance = 0;
+                });
                // 随机闲置动画
                 if (motionGroups.length > 0) {
                     const playRandomMotion = () => {
@@ -419,6 +501,34 @@
                 model.on('mouseup', () => {
                     isPressing = false;
                 });
+                // 长按切换
+                model.on('touchstart', () => {
+                    if (isSwitching) return;
+                    isPressing = true;
+                    setTimeout(async () => {
+                        if (isPressing && !isSwitching ) {
+                            isSwitching = true;
+                            try{
+                                // 隐藏当前模型
+                                models[currentModelIndex].visible = false;
+                                models[currentModelIndex].interactive = false;
+                                console.log(`隐藏模型: ${modelPaths[currentModelIndex]}`);
+                                // 更新索引，显示新模型
+                                currentModelIndex = (currentModelIndex + 1) % modelPaths.length;
+                                models[currentModelIndex].visible = true;
+                                models[currentModelIndex].interactive = true;
+                                console.log(`显示模型: ${modelPaths[currentModelIndex]}`);
+                            }    catch (err) { console.error('模型切换失败:', err);}
+                                 finally {
+                                     isSwitching = false;
+                                 }
+                        }
+                    }, 2500);
+                });
+                model.on('touched', () => {
+                    isPressing = false;
+                });
+
             }
 
 
