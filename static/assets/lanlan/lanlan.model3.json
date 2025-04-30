@@ -1,13 +1,13 @@
 {
 	"Version": 3,
 	"FileReferences": {
-		"Moc": "蓝百合.moc3",
+		"Moc": "lanlan.moc3",
 		"Textures": [
-			"蓝百合.8192/texture_00.png",
-			"蓝百合.8192/texture_01.png"
+			"lanlan.8192/texture_00.png",
+			"lanlan.8192/texture_01.png"
 		],
-		"Physics": "蓝百合.physics3.json",
-		"DisplayInfo": "蓝百合.cdi3.json",
+		"Physics": "lanlan.physics3.json",
+		"DisplayInfo": "lanlan.cdi3.json",
 		"Expressions": [
             {"Name": "星星眼", "File": "星星眼.exp3.json"},
             {"Name": "流汗", "File": "流汗.exp3.json"},

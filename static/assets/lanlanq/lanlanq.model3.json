@@ -1,12 +1,12 @@
 {
 	"Version": 3,
 	"FileReferences": {
-		"Moc": "小百合.moc3",
+		"Moc": "lanlanq.moc3",
 		"Textures": [
-			"小百合.4096/texture_00.png"
+			"lanlanq.4096/texture_00.png"
 		],
-		"Physics": "小百合.physics3.json",
-		"DisplayInfo": "小百合.cdi3.json",
+		"Physics": "lanlanq.physics3.json",
+		"DisplayInfo": "lanlanq.cdi3.json",
 		"Expressions": [
             {"Name": "手机", "File": "expression1.exp3.json"},
             {"Name": "叹号", "File": "expression2.exp3.json"},
