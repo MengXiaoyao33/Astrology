@@ -16,7 +16,7 @@
             right: 0;
             width: 100%;
             height: 100%;
-            z-index: 100; /* 确保在顶层 */
+            z-index: 1000; /* 确保在顶层 */
             pointer-events: none;
             touch-action:none;
         }
@@ -166,6 +166,9 @@
             let lastTouchDistance = 0; // 记录上一次双指距离
             let isPressing = false; //长按状态
             let isSwitching = false; // 防止重复切换
+
+
+
                 // 初始化 Pixi.js
                 const app = new PIXI.Application({
                     view: canvas,
@@ -234,177 +237,13 @@
                 let dragStart = { x: 0, y: 0 };
 
 
-                // 边界检测
-                app.stage.on('pointermove', (event) => {
-                    const point = event.data.global;
-                    const modelWidth = model.width;
-                    const modelHeight = model.height;
-                    const margin = 5; // 扩展区域
-                    const isNearModel =
-                        point.x >= model.x - modelWidth / 2 - margin &&
-                        point.x <= model.x + modelWidth / 2 + margin &&
-                        point.y >= model.y - modelHeight / 2 - margin &&
-                        point.y <= model.y + modelHeight / 2 + margin;
-
-                    if (isNearModel) {
-                        canvas.style.pointerEvents = 'auto'; // 靠近模型，不穿透
-                        console.log('靠近模型：', point.x, point.y);
-                    } else {
-                        canvas.style.pointerEvents = 'auta'; // 远离模型，穿透
-                        console.log('远离模型：', point.x, point.y);
-                    }
-                });
-
-                // 拖动
-                model.on('mousedown', (event) => {
-                    console.log('mousedown triggered');
-                    dragging = true;
-                    dragDistance = 0;
-                    const pos = event.data.global;
-                    dragStart.x = pos.x - model.x;
-                    dragStart.y = pos.y - model.y;
-                });
-                app.stage.on('mousemove', (event) => {
-                    if (dragging) {
-                        const pos = event.data.global;
-                        dragDistance += Math.abs(pos.x - dragStart.x) + Math.abs(pos.y - dragStart.y);
-                        if (dragDistance > 5) { // 阈值 5 像素
-                            model.x = Math.max(50, Math.min(pos.x - dragStart.x, window.innerWidth - 50));
-                            model.y = Math.max(50, Math.min(pos.y - dragStart.y, window.innerHeight - 50));
-                            console.log('拖动：', model.x, model.y);
-
-                        }
-                    }
-                });
-                app.stage.on('mouseup', () => {
-                    console.log('mouseup，距离：', dragDistance);
-                    dragging = false;
-                    canvas.style.pointerEvents = 'none'; // 拖动结束，恢复穿透
-
-                });
-
-                app.stage.on('mouseupoutside', () => {
-                    console.log('mouseupoutside triggered');
-                    dragging = false;
-                    canvas.style.pointerEvents = 'none';
-                });
-
-                //点击切换表情
-                const expressions = model.internalModel.settings.expressions || [];
-
-                model.on('click', (event) => {
-                    if (dragDistance <= 5) {
-                        console.log('点击模型，尝试切换表情');
-                        dragging = false; // 防止拖动干扰
-                        if (expressions.length > 0) {
-                            currentExpressionIndex = (currentExpressionIndex + 1) % expressions.length;
-                            const expressionName = expressions[currentExpressionIndex].name;
-                            model.expression(expressionName);
-                            console.log('设置表情：', expressionName);
-                            feedbackDiv.textContent = `表情：${expressionName}`;
-                            feedbackDiv.style.left = `${model.x}px`;
-                            feedbackDiv.style.top = `${model.y - model.height / 2 - 20}px`;
-                            feedbackDiv.style.opacity = '1';
-                            setTimeout(() => { feedbackDiv.style.opacity = '0'; }, 1000);
-                        } else {
-                                feedbackDiv.textContent = '无可用表情';
-                                feedbackDiv.style.opacity = '1';
-                                setTimeout(() => { feedbackDiv.style.opacity = '0'; }, 1000);
-                        }
-                    }
-                });
-                   // 点击触发动画
-                const motions = model.internalModel.settings.motions || {};
-                const motionGroups = Object.keys(motions);
-                console.log('可用动作组：', motionGroups);
-                model.on('dblclick', (event) => {
-                    console.log('双击模型，触发动画');
-                    if (motionGroups.length > 0) {
-                        const group = motionGroups[0]; // 示例：用第一个动作组（如 "idle"）
-                        model.motion(group, 0); // 播放第一个动作
-                        console.log('播放动作：', group);
-
-                        // 点击反馈
-                        feedbackDiv.textContent = `动作：${group}`;
-                        feedbackDiv.style.left = `${model.x}px`;
-                        feedbackDiv.style.top = `${model.y - model.height / 2 - 20}px`;
-                        feedbackDiv.style.opacity = '1';
-                        setTimeout(() => {
-                            feedbackDiv.style.opacity = '0';
-                        }, 1000);
-                    }
-                });
-                  // 模型缩放
-                canvas.addEventListener('wheel', (event) => {
-                    const isNearModel = // 复用边界检测
-                        event.clientX >= model.x - model.width / 2 - 20 &&
-                        event.clientX <= model.x + model.width / 2 + 20 &&
-                        event.clientY >= model.y - model.height / 2 - 20 &&
-                        event.clientY <= model.y + model.height / 2 + 20;
-                    if (isNearModel) {
-                        event.preventDefault(); // 阻止页面滚动
-                        const scaleChange = event.deltaY > 0 ? 0.9 : 1.1; // 缩小/放大速度
-                        const newScale = Math.max(0.1, Math.min(model.scale.x * scaleChange, 1)); // 限制 0.5-2
-                        model.scale.set(newScale);
-                        console.log('缩放：', newScale);
-
-                        // 点击反馈
-                        feedbackDiv.textContent = `缩放：${newScale.toFixed(2)}x`;
-                        feedbackDiv.style.left = `${model.x}px`;
-                        feedbackDiv.style.top = `${model.y - model.height / 2 - 20}px`;
-                        feedbackDiv.style.opacity = '1';
-                        setTimeout(() => {
-                            feedbackDiv.style.opacity = '0';
-                        }, 1000);
-                    }
-                });
-
-               // 随机闲置动画
-                if (motionGroups.length > 0) {
-                    const playRandomMotion = () => {
-                        const group = motionGroups[Math.floor(Math.random() * motionGroups.length)];
-                        const index = Math.floor(Math.random() * motions[group].length);
-                        model.motion(group, index);
-                        console.log('随机动作：', group, index);
-                    };
-                    setInterval(playRandomMotion, 5000 + Math.random() * 5000); // 5-10秒
-                }
-
-                    // 长按切换
-                model.on('mousedown', () => {
-                    if (isSwitching) return;
-                    isPressing = true;
-                    console.log('Mouse down, starting switch timer');
-                    setTimeout(async () => {
-                        if (isPressing && !isSwitching ) {
-                            isSwitching = true;
-                            try{
-                                // 隐藏当前模型
-                                models[currentModelIndex].visible = false;
-                                models[currentModelIndex].interactive = false;
-                                console.log(`隐藏模型: ${modelPaths[currentModelIndex]}`);
-                                // 更新索引，显示新模型
-                                currentModelIndex = (currentModelIndex + 1) % modelPaths.length;
-                                models[currentModelIndex].visible = true;
-                                models[currentModelIndex].interactive = true;
-                                console.log(`显示模型: ${modelPaths[currentModelIndex]}`);
-                            }    catch (err) { console.error('模型切换失败:', err);}
-                                 finally {
-                                     isSwitching = false;
-                                 }
-                        }
-                    }, 2500);
-                });
-                model.on('mouseup', () => {
-                    isPressing = false;
-                });
-
-                  // 手机端交互
                 let isDragging = false;
                 let isScaling = false;
                 let touchStart = { x: 0, y: 0 };
                 let initialScale = model.scale.x;
                 let longPressTimer = null;
+                  // 手机端交互
+
 
                 model.on('touchstart', (e) => {
                     const event = e.data.originalEvent;
@@ -489,18 +328,6 @@
                 });
 
 
-                // 切换模型
-                function switchModel() {
-                    if (models.length < 2) return;
-                    models[currentModelIndex].visible = false;
-                    models[currentModelIndex].interactive = false;
-                    models[currentModelIndex].interactiveChildren = false;
-                    currentModelIndex = (currentModelIndex + 1) % models.length;
-                    models[currentModelIndex].visible = true;
-                    models[currentModelIndex].interactive = true;
-                    models[currentModelIndex].interactiveChildren = true;
-                    console.log(`切换到模型: ${modelPaths[currentModelIndex]}`);
-                }
 
 
 
