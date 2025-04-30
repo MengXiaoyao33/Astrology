@@ -9,14 +9,14 @@
 		"Physics": "lanlan.physics3.json",
 		"DisplayInfo": "lanlan.cdi3.json",
 		"Expressions": [
-            {"Name": "星星眼", "File": "星星眼.exp3.json"},
-            {"Name": "流汗", "File": "流汗.exp3.json"},
-			{"Name": "爱心眼", "File": "爱心眼.exp3.json"},
-			{"Name": "生气", "File": "生气.exp3.json"},
-			{"Name": "脸红", "File": "脸红.exp3.json"},
-			{"Name": "话筒", "File": "话筒.exp3.json"},
-			{"Name": "黑脸", "File": "黑脸.exp3.json"},
-			{"Name": "问号", "File": "问号.exp3.json"}
+            {"Name": "星星眼", "File": "expression1.exp3.json"},
+            {"Name": "流汗", "File": "expression2.exp3.json"},
+			{"Name": "爱心眼", "File": "expression3.exp3.json"},
+			{"Name": "生气", "File": "expression4.exp3.json"},
+			{"Name": "脸红", "File": "expression5.exp3.json"},
+			{"Name": "话筒", "File": "expression6.exp3.json"},
+			{"Name": "黑脸", "File": "expression7.exp3.json"},
+			{"Name": "问号", "File": "expression8.exp3.json"}
 		]
 	},
 	"Groups": [
