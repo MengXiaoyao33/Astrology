@@ -232,6 +232,28 @@
                 let dragging = false;
                 let dragStart = { x: 0, y: 0 };
 
+                // 提前捕获触摸，防止穿透
+                app.stage.on('pointerdown', (event) => {
+                    const point = event.data.global;
+                    const modelWidth = model.width * model.scale.x;
+                    const modelHeight = model.height * model.scale.y;
+                    const margin = 20; // 增大边界，手机更易触发
+                    const isNearModel =
+                        point.x >= model.x - modelWidth / 2 - margin &&
+                        point.x <= model.x + modelWidth / 2 + margin &&
+                        point.y >= model.y - modelHeight / 2 - margin &&
+                        point.y <= model.y + modelHeight / 2 + margin;
+
+                    if (isNearModel) {
+                        canvas.style.pointerEvents = 'auto'; // 提前捕获触摸
+                        canvas.style.touchAction = 'none';
+                        event.stopPropagation(); // 阻止冒泡到网页
+                        event.preventDefault(); // 阻止默认行为
+                        console.log('pointerdown 靠近模型：', point.x, point.y, '模型：', model.x, model.y);
+                    }
+                });
+
+
                 // 边界检测
                 app.stage.on('pointermove', (event) => {
                     const point = event.data.global;
@@ -294,6 +316,8 @@
                     dragging = true;
                     dragDistance = 0;
                     canvas.style.touchAction = 'none'; // 禁用默认滚动/缩放
+                    event.stopPropagation(); // 阻止冒泡
+                    event.preventDefault(); // 阻止默认行为
                     const pos = event.data.global;
                     dragStart.x = pos.x - model.x;
                     dragStart.y = pos.y - model.y;
