@@ -233,31 +233,6 @@
                 let dragging = false;
                 let dragStart = { x: 0, y: 0 };
 
-                // 提前捕获触摸，防止穿透
-                app.stage.on('pointerdown', (event) => {
-                    const point = event.data.global;
-                    const modelWidth = model.width * model.scale.x;
-                    const modelHeight = model.height * model.scale.y;
-                    const margin = 20; // 增大边界，手机更易触发
-                    const isNearModel =
-                        point.x >= model.x - modelWidth / 2 - margin &&
-                        point.x <= model.x + modelWidth / 2 + margin &&
-                        point.y >= model.y - modelHeight / 2 - margin &&
-                        point.y <= model.y + modelHeight / 2 + margin;
-
-                    if (isNearModel) {
-                        canvas.style.pointerEvents = 'auto'; // 提前捕获触摸
-                        canvas.style.touchAction = 'none';
-                        event.stopPropagation(); // 阻止冒泡到网页
-                        event.preventDefault(); // 阻止默认行为
-                        console.log('pointerdown 靠近模型：', point.x, point.y, '模型：', model.x, model.y);
-                    }
-                });
-
-
-
-
-
 
                 // 边界检测
                 app.stage.on('pointermove', (event) => {
@@ -280,47 +255,82 @@
                     }
                 });
 
-                canvas.addEventListener('touchstart', (event) => {
-                    const touch = event.touches[0];
-                    const x = touch.clientX - canvas.offsetLeft;
-                    const y = touch.clientY - canvas.offsetTop;
-                    if (isWithinModel(x, y)) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        dragging = true;
-                        dragStartX = x;
-                        dragStartY = y;
-                    }
-                });
-
-                canvas.addEventListener('touchmove', (event) => {
-                    if (dragging) {
-                        const touch = event.touches[0];
-                        const x = touch.clientX - canvas.offsetLeft;
-                        const y = touch.clientY - canvas.offsetTop;
-                        if (isWithinModel(x, y)) {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            model.x += x - dragStartX;
-                            model.y += y - dragStartY;
-                            dragStartX = x;
-                            dragStartY = y;
-                        } else {
-                            dragging = false;
-                        }
-                    }
-                });
-
-                canvas.addEventListener('touchend', () => {
-                    dragging = false;
-                });
-
-                function isWithinModel(x, y) {
+                  // 边界检测与拖动（手机端）
+                app.stage.on('touchstart', (event) => {
+                    const point = event.data.global;
                     const modelWidth = model.width * model.scale.x;
                     const modelHeight = model.height * model.scale.y;
-                    const margin = 10;
-                    return x >= model.x - modelWidth / 2 - margin && x <= model.x + modelWidth / 2 + margin && y >= model.y - modelHeight / 2 - margin && y <= model.y + modelHeight / 2 + margin;
-                }
+                    const margin = 20; // 增大边界，手机更易触发
+                    const isNearModel =
+                        point.x >= model.x - modelWidth / 2 - margin &&
+                        point.x <= model.x + modelWidth / 2 + margin &&
+                        point.y >= model.y - modelHeight / 2 - margin &&
+                        point.y <= model.y + modelHeight / 2 + margin;
+
+                    if (isNearModel) {
+                        console.log('touchstart triggered');
+                        canvas.style.pointerEvents = 'auto'; // 不穿透
+                        canvas.style.touchAction = 'none'; // 禁用默认滚动/缩放
+                        event.stopPropagation(); // 阻止冒泡
+                        event.preventDefault(); // 阻止默认行为
+                        dragging = true;
+                        dragDistance = 0;
+                        const pos = event.data.global;
+                        dragStart.x = pos.x - model.x;
+                        dragStart.y = pos.y - model.y;
+                    }
+                });
+
+                app.stage.on('touchmove', (event) => {
+                    const point = event.data.global;
+                    const modelWidth = model.width * model.scale.x;
+                    const modelHeight = model.height * model.scale.y;
+                    const margin = 20;
+                    const isNearModel =
+                        point.x >= model.x - modelWidth / 2 - margin &&
+                        point.x <= model.x + modelWidth / 2 + margin &&
+                        point.y >= model.y - modelHeight / 2 - margin &&
+                        point.y <= model.y + modelHeight / 2 + margin;
+
+                    if (dragging) {
+                        if (isNearModel) {
+                            canvas.style.pointerEvents = 'auto'; // 保持不穿透
+                            canvas.style.touchAction = 'none';
+                            event.stopPropagation();
+                            event.preventDefault();
+                            const pos = event.data.global;
+                            dragDistance += Math.abs(pos.x - dragStart.x) + Math.abs(pos.y - dragStart.y);
+                            if (dragDistance > 5) {
+                                model.x = Math.max(50, Math.min(pos.x - dragStart.x, window.innerWidth - 50));
+                                model.y = Math.max(50, Math.min(pos.y - dragStart.y, window.innerHeight - 50));
+                                console.log('拖动：', model.x, model.y);
+                            }
+                        } else {
+                            dragging = false;
+                            canvas.style.pointerEvents = 'none'; // 穿透
+                            canvas.style.touchAction = 'auto';
+                        }
+                    } else {
+                        canvas.style.pointerEvents = 'none'; // 穿透
+                        canvas.style.touchAction = 'auto';
+                    }
+                });
+
+                app.stage.on('touchend', () => {
+                    console.log('touchend triggered');
+                    dragging = false;
+                    canvas.style.pointerEvents = 'none'; // 恢复穿透
+                    canvas.style.touchAction = 'auto';
+                });
+
+                app.stage.on('touchendoutside', () => {
+                    console.log('touchendoutside triggered');
+                    dragging = false;
+                    canvas.style.pointerEvents = 'none'; // 恢复穿透
+                    canvas.style.touchAction = 'auto';
+                });
+
+
 
                 // 拖动
                 model.on('mousedown', (event) => {
@@ -355,42 +365,6 @@
                     dragging = false;
                     canvas.style.pointerEvents = 'none';
                 });
-                // 触摸拖动
-                model.on('touchstart', (event) => {
-                    console.log('touchstart triggered');
-                    canvas.style.pointerEvents = 'auto'; // 靠近模型，不穿透
-                    dragging = true;
-                    dragDistance = 0;
-                    canvas.style.touchAction = 'none'; // 禁用默认滚动/缩放
-                    event.stopPropagation(); // 阻止冒泡
-                    event.preventDefault(); // 阻止默认行为
-                    const pos = event.data.global;
-                    dragStart.x = pos.x - model.x;
-                    dragStart.y = pos.y - model.y;
-                });
-                app.stage.on('touchmove', (event) => {
-                    if (dragging) {
-                        const pos = event.data.global;
-                        dragDistance += Math.abs(pos.x - dragStart.x) + Math.abs(pos.y - dragStart.y);
-                        if (dragDistance > 5) { // 阈值 5 像素
-                            model.x = Math.max(50, Math.min(pos.x - dragStart.x, window.innerWidth - 50));
-                            model.y = Math.max(50, Math.min(pos.y - dragStart.y, window.innerHeight - 50));
-                            console.log('拖动：', model.x, model.y);
-
-                        }
-                    }
-                });
-                app.stage.on('touchend', () => {
-                    dragging = false;
-                    canvas.style.touchAction = 'auto'; // 手机恢复默认行为
-                });
-
-                app.stage.on('touchendoutside', () => {
-                    console.log('touchendoutside triggered');
-                    dragging = false;
-                    canvas.style.touchAction = 'auto'; // 手机恢复默认行为
-                });
-
 
                 //点击切换表情
                 const expressions = model.internalModel.settings.expressions || [];
