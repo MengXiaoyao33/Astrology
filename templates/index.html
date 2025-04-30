@@ -236,96 +236,25 @@
                 let dragging = false;
                 let dragStart = { x: 0, y: 0 };
 
+// 绑定触摸事件（确保 Live2D 自带交互生效）
+        model.on('touchstart', (e) => {
+          e.data.originalEvent.preventDefault();
+          e.data.originalEvent.stopPropagation();
+          console.log('触摸开始:', e.data.originalEvent.touches[0].clientX, e.data.originalEvent.touches[0].clientY);
+        });
 
-                let isDragging = false;
-                let isScaling = false;
-                let touchStart = { x: 0, y: 0 };
-                let initialScale = model.scale.x;
-                let longPressTimer = null;
-                  // 手机端交互
+        model.on('touchmove', (e) => {
+          e.data.originalEvent.preventDefault();
+          e.data.originalEvent.stopPropagation();
+          console.log('触摸移动:', e.data.originalEvent.touches[0].clientX, e.data.originalEvent.touches[0].clientY);
+        });
 
+        model.on('touchend', (e) => {
+          e.data.originalEvent.preventDefault();
+          e.data.originalEvent.stopPropagation();
+          console.log('触摸结束');
+        });
 
-                model.on('touchstart', (e) => {
-                    const event = e.data.originalEvent;
-                    event.preventDefault(); // 阻止默认行为
-                    event.stopPropagation(); // 阻止事件冒泡
-                    const touches = e.data.originalEvent.touches;
-
-                    if (touches.length === 1) {
-                        // 单指：拖动或点击
-                        isDragging = true;
-                        const touch = touches[0];
-                        touchStart.x = touch.clientX - model.x;
-                        touchStart.y = touch.clientY - model.y;
-
-                        // 长按检测
-                        isPressing = true;
-                        longPressTimer = setTimeout(() => {
-                            if (isPressing && !isSwitching) {
-                                isSwitching = true;
-                                switchModel();
-                                console.log('长按切换模型');
-                                setTimeout(() => { isSwitching = false; }, 500); // 防止重复触发
-                            }
-                        }, 1000); // 长按 1 秒
-                    } else if (touches.length === 2) {
-                        // 双指：缩放
-                        isDragging = false;
-                        isScaling = true;
-                        clearTimeout(longPressTimer); // 取消长按
-                        isPressing = false;
-                        const dx = touches[0].clientX - touches[1].clientX;
-                        const dy = touches[0].clientY - touches[1].clientY;
-                        lastTouchDistance = Math.sqrt(dx * dx + dy * dy);
-                        initialScale = model.scale.x;
-                    }
-                });
-
-                model.on('touchmove', (e) => {
-                     const event = e.data.originalEvent;
-                    event.preventDefault(); // 阻止默认行为
-                    event.stopPropagation(); // 阻止事件冒泡
-                    const touches = e.data.originalEvent.touches;
-
-                    if (isDragging && touches.length === 1) {
-                        // 拖动
-                        const touch = touches[0];
-                        model.x = touch.clientX - touchStart.x;
-                        model.y = touch.clientY - touchStart.y;
-                        // 边界检测
-                        model.x = Math.max(model.width / 2, Math.min(window.innerWidth - model.width / 2, model.x));
-                        model.y = Math.max(model.height / 2, Math.min(window.innerHeight - model.height / 2, model.y));
-                    } else if (isScaling && touches.length === 2) {
-                        // 缩放
-                        const dx = touches[0].clientX - touches[1].clientX;
-                        const dy = touches[0].clientY - touches[1].clientY;
-                        const currentDistance = Math.sqrt(dx * dx + dy * dy);
-                        let scale = initialScale * (currentDistance / lastTouchDistance);
-                        scale = Math.min(Math.max(scale, 0.1), 0.5); // 限制缩放范围
-                        model.scale.set(scale);
-                        lastTouchDistance = currentDistance;
-                    }
-                });
-
-                model.on('touchend', (e) => {
-                    const event = e.data.originalEvent;
-                    event.preventDefault(); // 阻止默认行为
-                    event.stopPropagation(); // 阻止事件冒泡
-                    const touches = e.data.originalEvent.changedTouches;
-                    if (touches.length === 1 && isDragging && !isPressing) {
-                        // 单指松开：触发点击（换表情）
-                        const expressions = model.internalModel.settings.expressions || [];
-                        if (expressions.length > 0) {
-                            currentExpressionIndex = (currentExpressionIndex + 1) % expressions.length;
-                            model.expression(expressions[currentExpressionIndex].Name);
-                            console.log(`切换表情: ${expressions[currentExpressionIndex].Name}`);
-                        }
-                    }
-                    isDragging = false;
-                    isScaling = false;
-                    isPressing = false;
-                    clearTimeout(longPressTimer); // 取消长按
-                });
 
 
 
