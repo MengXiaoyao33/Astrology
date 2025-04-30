@@ -289,6 +289,7 @@
                 // 触摸拖动
                 model.on('touchstart', (event) => {
                     console.log('touchstart triggered');
+                    canvas.style.pointerEvents = 'auto'; // 靠近模型，不穿透
                     dragging = true;
                     dragDistance = 0;
                     canvas.style.touchAction = 'none'; // 禁用默认滚动/缩放
@@ -349,6 +350,7 @@
                     if (dragDistance <= 5) {
                         console.log('点击模型，尝试切换表情');
                         dragging = false; // 防止拖动干扰
+                        canvas.style.pointerEvents = 'auto'; // 靠近模型，不穿透
                         if (expressions.length > 0) {
                             currentExpressionIndex = (currentExpressionIndex + 1) % expressions.length;
                             const expressionName = expressions[currentExpressionIndex].name;
@@ -415,7 +417,7 @@
                 canvas.addEventListener('touchmove', (event) => {
                     if (event.touches.length === 2) { // 确保是双指
                         event.preventDefault(); // 阻止页面缩放/滚动
-
+                        canvas.style.pointerEvents = 'auto'; // 靠近模型，不穿透
                         // 获取两个触摸点的坐标
                         const touch1 = event.touches[0];
                         const touch2 = event.touches[1];
