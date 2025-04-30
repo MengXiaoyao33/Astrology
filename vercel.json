@@ -1,5 +1,5 @@
 {
-    "version": 2,
+    "version": 2.1,
     "builds": [
         {
             "src": "app.py",
@@ -7,7 +7,7 @@
         }
     ],
     "routes": [
-            { "src": "/static/(.*)", "dest": "/static/$1"},
+
             { "src": "/(.*)","dest": "app.py"}
 
 
