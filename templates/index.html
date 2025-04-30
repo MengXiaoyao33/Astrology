@@ -291,6 +291,7 @@
                     console.log('touchstart triggered');
                     dragging = true;
                     dragDistance = 0;
+                    canvas.style.touchAction = 'none'; // 禁用默认滚动/缩放
                     const pos = event.data.global;
                     dragStart.x = pos.x - model.x;
                     dragStart.y = pos.y - model.y;
