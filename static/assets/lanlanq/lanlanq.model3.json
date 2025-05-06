@@ -7,6 +7,31 @@
 		],
 		"Physics": "lanlanq.physics3.json",
 		"DisplayInfo": "lanlanq.cdi3.json",
+				"Motions": {
+			"Idle": [
+				{ "File": "motions/haru_g_idle.motion3.json"}
+			],
+			"TapBody": [
+				{ "File": "motions/haru_g_m04.motion3.json"},
+				{ "File": "motions/haru_g_m10.motion3.json"},
+				{ "File": "motions/haru_g_m12.motion3.json"},
+				{ "File": "motions/haru_g_m16.motion3.json"},
+				{ "File": "motions/haru_g_m19.motion3.json"},
+				{ "File": "motions/haru_g_m20.motion3.json"},
+				{ "File": "motions/haru_g_m21.motion3.json"},
+				{ "File": "motions/haru_g_m24.motion3.json"},
+				{ "File": "motions/haru_g_m26.motion3.json"},
+				{ "File": "motions/Hiyori_m01.motion3.json"},
+				{ "File": "motions/Hiyori_m02.motion3.json"},
+				{ "File": "motions/Hiyori_m03.motion3.json"},
+				{ "File": "motions/Hiyori_m04.motion3.json"},
+				{ "File": "motions/Hiyori_m05.motion3.json"},
+				{ "File": "motions/Hiyori_m06.motion3.json"},
+				{ "File": "motions/Hiyori_m07.motion3.json"},
+				{ "File": "motions/Hiyori_m09.motion3.json"},
+				{ "File": "motions/Hiyori_m10.motion3.json"}
+			]
+		},
 		"Expressions": [
             {"Name": "手机", "File": "expression1.exp3.json"},
             {"Name": "叹号", "File": "expression2.exp3.json"},
@@ -18,7 +43,7 @@
 			{"Name": "生气", "File": "expression9.exp3.json"},
 			{"Name": "委屈", "File": "expression10.exp3.json"},
 			{"Name": "眯眼", "File": "expression11.exp3.json"},
-			{"Name": "汗", "File": "expression12.exp3.json"},
+			{"Name": "流汗", "File": "expression12.exp3.json"},
 			{"Name": "脸红", "File": "expression13.exp3.json"},
 			{"Name": "晕晕眼", "File": "expression14.exp3.json"},
 			{"Name": "手机", "File": "expression6.exp3.json"}

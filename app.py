@@ -17,6 +17,11 @@ app = Flask(__name__, static_folder='static')
 # 加载环境变量
 load_dotenv()  # 从.env文件加载环境变量
 OPENCAGE_API_KEY = os.getenv("OPENCAGE_API_KEY")  # 获取OpenCage API密钥，用于地理编码
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+SILICONFLOW_API_KEY = os.getenv("SILICONFLOW_API_KEY")
+CLOUDFLARE_AUTH_TOKEN = os.getenv("CLOUDFLARE_AUTH_TOKEN")
+CLOUDFLARE_ACCOUNT_ID = os.getenv("CLOUDFLARE_ACCOUNT_ID")
+
 
 # 设置星历路径
 EPHE_PATH = "ephe"  # 定义星历文件存放路径

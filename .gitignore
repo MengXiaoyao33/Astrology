@@ -6,6 +6,9 @@ __pycache__/
 .DS_Store
 .env
 model/
+ai-worker/
+soundmodel/
+music-space/
 
 remarks.txt
 shuchu.py
