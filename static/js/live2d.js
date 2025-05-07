@@ -113,7 +113,7 @@ $(document).ready(async function() {
                 if (isNearModel) {
                     canvas.style.pointerEvents = 'auto'; // 靠近模型，不穿透
                 } else {
-                    canvas.style.pointerEvents = 'auta'; // 远离模型，穿透
+                    canvas.style.pointerEvents = 'none'; // 远离模型，穿透
                 }
             });
 

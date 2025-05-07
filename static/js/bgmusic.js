@@ -1,31 +1,48 @@
 document.addEventListener('DOMContentLoaded', async function () {
-  const musicBtn = document.getElementById('music-btn');
-  const audioPlayer = document.getElementById('audio-player');
-  const musicIcon = document.getElementById('music-icon');
+    const musicBtn = document.getElementById('music-btn');
+    const audioPlayer = document.getElementById('audio-player');
 
-  let isPlaying = false;
+    let isPlaying = false;
+    let shouldReload = false;
 
-  // Ensure that the click handler is only set after the DOM is loaded
-  musicBtn.addEventListener('click', async () => {
-    if (isPlaying) {
-    console.log("JS loaded");
-        audioPlayer.pause();
-        musicBtn.classList.remove('playing');
-        musicIcon.classList.remove('rotating');
-        musicIcon.style.color = '#3498db';
-        musicIcon.classList.remove('playing');
+    // 每小时标记 shouldReload = true
+    setInterval(() => {
+        shouldReload = true;
+    }, 60 * 60 * 1000);
+
+        // 播放结束后处理
+    audioPlayer.addEventListener('ended', async () => {
+        if (shouldReload) {
+            shouldReload = false;
+            audioPlayer.src = 'https://bgmusic.alicastle.top?' + Date.now();
+            try {
+                await audioPlayer.play();
+            } catch (e) {
+                console.error('切换播放失败：', e);
+            }
         } else {
-        const response = await fetch('/current-song');
-        const song = await response.json();
-        if (song.url) {
-            audioPlayer.src = song.url;
-            await audioPlayer.play();
-            musicBtn.classList.add('playing');
-            musicIcon.classList.add('rotating');
-            musicIcon.style.color = '#2ecc71';
-            musicIcon.classList.add('playing');
+            audioPlayer.currentTime = 0;
+            audioPlayer.play();
         }
-    }
-    isPlaying = !isPlaying;
-  });
+    });
+
+        // 点击按钮控制播放/暂停
+    musicBtn.addEventListener('click', async () => {
+        try {
+        if (isPlaying) {
+            // 暂停音乐
+             audioPlayer.pause();
+            isPlaying = false;
+            musicBtn.classList.remove('playing');
+
+        } else {
+                // 如果当前音轨结束或暂停，继续播放当前音轨
+              audioPlayer.play();
+               isPlaying = true;
+                musicBtn.classList.add('playing');
+            }
+        } catch (err) {
+              console.error('播放失败：', err);
+            }
+    });
 });

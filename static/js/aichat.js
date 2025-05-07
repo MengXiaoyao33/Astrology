@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pageSize = 20;
     let isLoading = false;
     // Worker API 地址
-    const WORKER_API_URL = 'https://ai-worker.3114819739aa.workers.dev'; // 替换为你的 Worker URL
+    const WORKER_API_URL = 'https://aichat.alicastle.top/'; // 替换为你的 Worker URL
 
     // 获取用户 ID
     function getUserId() {
