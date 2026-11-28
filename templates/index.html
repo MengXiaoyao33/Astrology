@@ -29,11 +29,22 @@
                 <label for="location" class="form-label">出生地点</label>
                 <input type="text" class="form-control" id="location" value="Anyang, China" required>
             </div>
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="china_dst" name="china_dst">
+                <label class="form-check-label" for="china_dst">中国夏令时（1986–1991 年 4~9 月出生且当地执行夏令时可勾选，按 UTC+9 换算）</label>
+            </div>
             <div class="mb-3">
                 <label for="house_system" class="form-label">宫位系统</label>
                 <select class="form-select" id="house_system" name="house_system">
                     <option value="P" selected>Placidus</option>
                     <option value="W">Whole Sign</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="personality_version" class="form-label">性格分析版本</label>
+                <select class="form-select" id="personality_version" name="personality_version">
+                    <option value="2.0" selected>2.0 (升级版)</option>
+                    <option value="1.0">1.0 (经典版)</option>
                 </select>
             </div>
             <button type="submit" class="btn btn-primary">生成星盘</button>

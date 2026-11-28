@@ -12,13 +12,15 @@ $(document).ready(function() {
         const birthtime = $("#birthtime").val(); // 出生时间，例如 "12:00"
         const location = $("#location").val(); // 出生地点，例如 "北京"
         const house_system = $("#house_system").val() || "Placidus"; // 宫位系统，默认 Placidus
+        const personality_version = $("#personality_version").val() || "2.0"; // 性格分析版本，默认 2.0
+        const china_dst = $("#china_dst").is(":checked"); // 中国夏令时开关
 
         // 发送 AJAX 请求到后端 /generate_chart 路由
         $.ajax({
             url: "/generate_chart",
             type: "POST",
             contentType: "application/json", // 设置请求头为 JSON
-            data: JSON.stringify({ birthday, birthtime, location, house_system }), // 序列化为 JSON 数据
+            data: JSON.stringify({ birthday, birthtime, location, house_system, personality_version, china_dst }), // 序列化为 JSON 数据
             success: function(data) {
                 // 检查后端是否返回错误
                 if (data.error) {
@@ -199,6 +201,9 @@ $(document).ready(function() {
             '信赖': '信赖',
             '创意': '创意',
             '忠义': '忠义',
+            '魅力': '魅力',
+            '灵性': '灵性',
+            '先知': '先知',
             '加1': '加1',
 
             '富贵': '富贵',
@@ -206,11 +211,11 @@ $(document).ready(function() {
             '阴暗': '阴暗'
         };
 
-        // 社交与情绪风格雷达图
+        // 社交与情绪风格雷达图（方案B：聚焦人际相处与情绪底座）
         const socialEmotionalTraits = [
             'extrovert_introvert', 'passionate_calm', 'empathetic_self',
-            'ambitious_indifferent', 'proactive_laidback', 'inclusive_rigid',
-            'intuitive_rational', 'steady_restless'
+            'proactive_laidback', 'inclusive_rigid', 'independent_dependent',
+            'steady_restless', 'resilient_fragile'
         ];
         const socialEmotionalCanvas = document.getElementById('socialEmotionalChart');
         if (!socialEmotionalCanvas) {
@@ -256,21 +261,23 @@ $(document).ready(function() {
             alert('渲染社交与情绪风格雷达图失败');
         }
 
-        // 渲染社交与情绪风格标签框
+        // 渲染社交与情绪风格标签框（沉稳归属浅蓝、躁动归属粉色）
+        const socialBluePositiveKeys = new Set(['steady_restless']);
         const socialEmotionalLabelsDiv = $('#socialEmotionalLabels');
         const socialEmotionalLabelHtml = socialEmotionalTraits.map(key => {
             const score = personality.relative_traits[key]?.score || 0;
             const label = score > 5 ? personality.relative_traits[key].label : traitLabels[key].negative;
-            const colorClass = score > 5 ? 'radar-label-positive-social' : 'radar-label-negative-social';
+            const isPink = socialBluePositiveKeys.has(key) ? (score <= 5) : (score > 5);
+            const colorClass = isPink ? 'radar-label-positive-social' : 'radar-label-negative-social';
             return `<span class="radar-label ${colorClass}">${label}</span>`;
         }).join('');
         socialEmotionalLabelsDiv.html(socialEmotionalLabelHtml);
 
-        // 认知与行为模式雷达图
+        // 认知与行为模式雷达图（方案B：聚焦思维认知与行为驱动）
         const cognitiveBehavioralTraits = [
-            'adventurous_cautious', 'idealistic_practical', 'resilient_fragile',
-            'innovative_conservative', 'disciplined_spontaneous', 'detailed_bigpicture',
-            'independent_dependent', 'versatile_focused'
+            'intuitive_rational', 'detailed_bigpicture', 'idealistic_practical',
+            'innovative_conservative', 'ambitious_indifferent', 'adventurous_cautious',
+            'disciplined_spontaneous', 'versatile_focused'
         ];
         const cognitiveBehavioralCanvas = document.getElementById('cognitiveBehavioralChart');
         if (!cognitiveBehavioralCanvas) {
@@ -316,12 +323,17 @@ $(document).ready(function() {
             alert('渲染认知与行为模式雷达图失败');
         }
 
-        // 渲染认知与行为模式标签框
+        // 渲染认知与行为模式标签框（理性/细致/实用/守旧/淡泊/稳健/自律/专注 归属浅蓝，直觉/宏观/理想/创新/进取/冒险/随性/多变 归属粉色）
+        const cognitivePinkPositiveKeys = new Set([
+            'intuitive_rational', 'adventurous_cautious', 'idealistic_practical',
+            'versatile_focused', 'innovative_conservative', 'ambitious_indifferent'
+        ]);
         const cognitiveBehavioralLabelsDiv = $('#cognitiveBehavioralLabels');
         const cognitiveBehavioralLabelHtml = cognitiveBehavioralTraits.map(key => {
             const score = personality.relative_traits[key]?.score || 0;
             const label = score > 5 ? personality.relative_traits[key].label : traitLabels[key].negative;
-            const colorClass = score > 5 ? 'radar-label-positive-cognitive' : 'radar-label-negative-cognitive';
+            const isBlue = cognitivePinkPositiveKeys.has(key) ? (score <= 5) : (score > 5);
+            const colorClass = isBlue ? 'radar-label-positive-cognitive' : 'radar-label-negative-cognitive';
             return `<span class="radar-label ${colorClass}">${label}</span>`;
         }).join('');
         cognitiveBehavioralLabelsDiv.html(cognitiveBehavioralLabelHtml);
@@ -329,27 +341,20 @@ $(document).ready(function() {
         // 额外性格标签（彩色轮换）
         const extraTraits = Object.entries(personality.extra_traits);
         const colors = ['bg-red', 'bg-orange', 'bg-yellow', 'bg-green', 'bg-blue', 'bg-purple'];
-        // 定义例外标签及其对应的颜色
+        // 定义高级标签及其对应的样式类（其余使用普通轮换颜色）
         const specialTraits = {
-            '幸运': 'sp-bg-color',  // 例外1 对应颜色1
-            '富贵': 'sp-bg-gold',   // 例外2 对应颜色2 //
-            '阴暗': 'sp-bg-dark'    // 例外3 对应颜色3
+            '幸运': 'sp-bg-color',   // 高级标签：幸运
+            '富贵': 'sp-bg-gold',    // 高级标签：富贵
+            '阴暗': 'sp-bg-dark',    // 高级标签：阴暗
+            '魅力': 'sp-bg-charm',   // 高级标签：魅力
+            '灵性': 'sp-bg-spirit',  // 高级标签：灵性
+            '先知': 'sp-bg-prophet'  // 高级标签：先知
         };
         let labels = extraTraits
             .filter(([_, score]) => score >= 7.5)
             .map(([trait, score], index) => {
-                // 检查例外标签并分配颜色
-                let colorClass;
-                if (trait === '幸运') {
-                    colorClass = specialTraits['幸运'];
-                } else if (trait === '富贵') {
-                    colorClass = specialTraits['富贵'];
-                } else if (trait === '阴暗') {
-                    colorClass = specialTraits['阴暗'];
-                } else {
-                    colorClass = colors[index % colors.length]; // 否则使用轮换颜色
-                }
-            return `<span class="badge trait-label ${colorClass}">${traitLabels[trait]}</span>`;
+                const colorClass = specialTraits[trait] || colors[index % colors.length];
+                return `<span class="badge trait-label ${colorClass}">${traitLabels[trait]}</span>`;
             });
         const traitLabelsDiv = $('#traitLabels');
         if (labels.length === 0) {

@@ -101,13 +101,23 @@ def get_house(longitude, houses, house_system, ascendant, mc, body_name=None):
 
 # 定义计算福点的函数
 def calculate_fortune(sun_pos, moon_pos, ascendant, julian_day, lat, lng, utc_offset_hours):
-    """根据太阳、月亮和上升点位置计算福点（Part of Fortune）"""
+    """根据太阳地平高度严格区分白天盘/夜晚盘，计算福点（Part of Fortune）"""
     print(f"福点输入: 太阳={sun_pos:.4f}, 月亮={moon_pos:.4f}, 上升={ascendant:.4f}, UTC偏移={utc_offset_hours}h")  # 打印输入日志
-    is_day = False  # 强制使用夜晚公式（简化逻辑）
-    if is_day:  # 白天公式（未使用）
+    try:
+        sun_ecl = swe.calc_ut(julian_day, swe.SUN, swe.FLG_SWIEPH)[0]
+        sun_alt = swe.azalt(
+            julian_day, swe.ECL2HOR, (lng, lat, 0), 0, 0, (sun_ecl[0], sun_ecl[1], 1.0)
+        )[1]
+        is_day = sun_alt >= 0.0
+        print(f"太阳真地平高度={sun_alt:.4f}°, 盘型={'白天盘' if is_day else '夜晚盘'}")
+    except Exception as e:
+        is_day = ((sun_pos - ascendant) % 360) >= 180.0
+        print(f"太阳高度计算回退({e}): 盘型={'白天盘' if is_day else '夜晚盘'}")
+
+    if is_day:  # 白天公式：Asc + Moon - Sun
         fortune = (ascendant + moon_pos - sun_pos) % 360
         print(f"白天公式: 黄经={fortune:.4f}, 星座={format_degree(fortune)}")
-    else:  # 夜晚公式
+    else:  # 夜晚公式：Asc + Sun - Moon
         fortune = (ascendant + sun_pos - moon_pos) % 360
         print(f"夜晚公式: 黄经={fortune:.4f}, 星座={format_degree(fortune)}")
     if fortune < 0:  # 确保福点黄经为正
@@ -336,6 +346,8 @@ def generate_chart():
         birthtime = data["birthtime"]  # 获取出生时间
         location = data.get("location", "Anyang, China")  # 获取地点，默认安阳
         house_system = data.get("house_system", "P")  # 获取宫位系统，默认Placidus
+        personality_version = data.get("personality_version", "2.0")  # 获取性格分析版本，默认2.0
+        china_dst = bool(data.get("china_dst", False))  # 中国夏令时勾选框（默认不勾选）
 
         # 验证输入格式
         if not re.match(r"^\d{4}-\d{2}-\d{2}$", birthday):  # 检查生日格式
@@ -343,17 +355,31 @@ def generate_chart():
         if not re.match(r"^\d{2}:\d{2}$", birthtime):  # 检查时间格式
             return jsonify({"error": "时间格式错误，应为 HH:MM"}), 400  # 返回错误响应
 
-        # 默认安阳坐标和时区
-        lat, lng = 36.0994, 114.3289  # 安阳的纬度和经度
-        utc_offset_hours = 8  # 中国标准时间（UTC+8）
-        if location.lower() != "anyang, china":  # 如果地点不是安阳
-            geocoder = OpenCageGeocode(OPENCAGE_API_KEY)  # 初始化地理编码器
-            result = geocoder.geocode(location)  # 查询地点坐标
-            if not result:  # 如果查询失败
-                return jsonify({"error": "无效的地点"}), 400  # 返回错误响应
-            lat = result[0]["geometry"]["lat"]  # 获取纬度
-            lng = result[0]["geometry"]["lng"]  # 获取经度
-        print(f"地点坐标: 纬度={lat:.6f}, 经度={lng:.6f}, UTC偏移={utc_offset_hours}h")  # 打印坐标日志
+        # 默认安阳坐标和时区（支持显式传入 lat/lng/utc_offset_hours 用于离线校准）
+        if "lat" in data and "lng" in data:
+            lat = float(data["lat"])
+            lng = float(data["lng"])
+            utc_offset_hours = float(data.get("utc_offset_hours", 9 if china_dst else 8))
+        elif location.lower() == "anyang, china":
+            lat, lng = 36.0994, 114.3289
+            utc_offset_hours = 9.0 if china_dst else 8.0
+        else:
+            geocoder = OpenCageGeocode(OPENCAGE_API_KEY)
+            result = geocoder.geocode(location)
+            if not result:
+                return jsonify({"error": "无效的地点"}), 400
+            lat = result[0]["geometry"]["lat"]
+            lng = result[0]["geometry"]["lng"]
+            components = result[0].get("components", {})
+            country_code = str(components.get("country_code", "")).lower()
+            tz_info = result[0].get("annotations", {}).get("timezone", {})
+            if country_code in ("cn", "hk", "mo", "tw"):
+                utc_offset_hours = 9.0 if china_dst else 8.0
+            elif "offset_sec" in tz_info:
+                utc_offset_hours = tz_info["offset_sec"] / 3600.0
+            else:
+                utc_offset_hours = round(lng / 15.0)  # 极端回退按经度估算时区
+        print(f"地点坐标: 纬度={lat:.6f}, 经度={lng:.6f}, UTC偏移={utc_offset_hours}h, 中国夏令时={china_dst}")
 
         # 处理时间
         birth_dt = datetime.strptime(f"{birthday} {birthtime}:00", "%Y-%m-%d %H:%M:%S")  # 解析出生时间
@@ -512,8 +538,20 @@ def generate_chart():
             })
             print(f"宫位表: {i + 1}宫, 顶点={format_degree(cusp_lon)}, 宫主星={ruler}, 飞入={ruler_sign} {ruler_house}")
 
-        # 计算性格分析
-        personality = calculate_personality(planet_info, asteroid_info, house_table, body_aspects)
+        # 判定日夜盘（太阳真地平高度 >= 0）并计算性格分析
+        try:
+            sun_ecl = swe.calc_ut(julian_day, swe.SUN, swe.FLG_SWIEPH)[0]
+            sun_alt = swe.azalt(
+                julian_day, swe.ECL2HOR, (lng, lat, 0), 0, 0, (sun_ecl[0], sun_ecl[1], 1.0)
+            )[1]
+            is_day = sun_alt >= 0.0
+        except Exception:
+            is_day = ((positions["sun"]["longitude"] - ascendant) % 360) >= 180.0
+
+        personality = calculate_personality(
+            planet_info, asteroid_info, house_table, body_aspects,
+            version=personality_version, is_day=is_day
+        )
 
         # 返回JSON响应
         return jsonify({
@@ -522,7 +560,8 @@ def generate_chart():
             "aspect_grid": aspect_grid,
             "body_aspects": body_aspects,
             "house_table": house_table,
-            "personality": personality
+            "personality": personality,
+            "personality_version": personality_version
         })
 
      #   print("Generated Result:", json.dumps(result, ensure_ascii=False, indent=2))
